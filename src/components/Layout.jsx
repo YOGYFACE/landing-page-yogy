@@ -3,7 +3,6 @@ import { useEffect, useCallback, Suspense } from 'react'
 import { Head } from 'vite-react-ssg'
 import Navbar from './Navbar'
 import LaunchBanner, { shouldShowLaunchBanner } from './launch-banner'
-import VenteUrgenceBanner from './vente-urgence-banner'
 import Footer from './Footer'
 import CookieConsent from './CookieConsent'
 import { initAnalytics, capturePageview } from '../lib/analytics'
@@ -72,13 +71,12 @@ export default function Layout() {
     pathname === '/video-02' ||
     pathname === '/video-03'
   // Offre + liste fermée + légal depuis le tunnel : logo seul, pas de nav/footer.
-  const flash = pathname === '/vente-10x'
   const funnel =
     pathname === '/vente' ||
     pathname === '/vente-lecture' ||
     pathname === '/vente-vip' ||
     pathname === '/vente-6x' ||
-    flash ||
+    pathname === '/vente-10x' ||
     isFunnelChrome(pathname, search) ||
     (isWaitlistPath(pathname) && !WAITLIST_OPEN)
 
@@ -215,27 +213,16 @@ export default function Layout() {
         <script type="application/ld+json">{JSON.stringify(websiteJsonLd)}</script>
         <script type="application/ld+json">{JSON.stringify(personJsonLd)}</script>
       </Head>
-      {flash && <VenteUrgenceBanner />}
-      {!bare && !flash && shouldShowLaunchBanner(pathname, search) && <LaunchBanner />}
+      {!bare && shouldShowLaunchBanner(pathname, search) && <LaunchBanner />}
       {!bare && (
         <Navbar
           logoOnly={funnel}
-          offsetTop={!flash && shouldShowLaunchBanner(pathname, search)}
-          // Sous le bandeau urgence (+ safe-area iOS).
-          offsetClass={
-            flash
-              ? 'top-[calc(4rem+env(safe-area-inset-top,0px))] md:top-[calc(5rem+env(safe-area-inset-top,0px))]'
-              : undefined
-          }
+          offsetTop={shouldShowLaunchBanner(pathname, search)}
         />
       )}
       <main
         className={
-          flash
-            ? 'relative z-0 pt-[calc(4rem+env(safe-area-inset-top,0px))] md:pt-[calc(5rem+env(safe-area-inset-top,0px))]'
-            : !bare && shouldShowLaunchBanner(pathname, search)
-              ? 'pt-8'
-              : ''
+          !bare && shouldShowLaunchBanner(pathname, search) ? 'pt-8' : ''
         }
       >
         {/* Suspense : fallback pendant le chargement des chunks de page (code-splitting) */}

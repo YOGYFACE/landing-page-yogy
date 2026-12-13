@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-13
+
+### 🔧 Changed
+
+- **`/vente-10x`** : bandeau chrono (fermeture à minuit) retiré du header.
+
 ## 2026-12-11
 
 ### 🔧 Changed

@@ -756,7 +756,6 @@ export default function VenteOffre({ variant, lecture = false }) {
         className="relative pt-28 md:pt-36 pb-12 md:pb-16 px-[5%] overflow-hidden"
       >
         <div className="absolute inset-0 -z-[1] bg-gradient-to-b from-rose/25 via-white to-white pointer-events-none" />
-        {/* Pas de z-10 ici : sur iOS ça passait au-dessus du bandeau urgence fixed. */}
         <div className="max-w-[1100px] mx-auto relative grid md:grid-cols-2 gap-8 md:gap-14 items-start">
           <div className="order-1">
             {/* Mobile : le H1 est sous la photo, un titre au-dessus pour remplir le vide. */}
