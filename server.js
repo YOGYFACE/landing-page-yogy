@@ -15,6 +15,7 @@
  *   META_TEST_EVENT_CODE  — vide en prod ; TEST… en QA
  *   DATAFAST_BOT_TOKEN    — optionnel (dfbot_…) si auth Bot traffic activée
  *   REPLAY_SHORT_URL      — short link replay (YouTube ou MP4 Médias, défaut go.yogyface.fr/replay-yt)
+ *   ACTIVECAMPAIGN_API_URL / ACTIVECAMPAIGN_API_KEY — opt-in atelier → contact + tag 66
  *   WEBI_APP_URL / INSCRIPTION_WEBHOOK_SECRET — identity cookie + ping /vente
  *   Funnel track : POST /api/funnel/track → PATCH colonnes Inscriptions
  */
@@ -33,6 +34,7 @@ import {
 import { handleCapiEvent } from './lib/meta-capi.js'
 import { handleReplayYoutube } from './lib/replay-youtube.js'
 import { findStudioWebinarId, studioWebinarName } from './lib/atelier-webinar.js'
+import { pushAtelierAc } from './lib/ac-atelier.js'
 import {
   handleCheckEmail,
   validateEmailDomain,
@@ -514,6 +516,8 @@ app.post('/api/airtable', async (req, res) => {
         })
         if (out?.hid) setHidCookie(res, out.hid, req)
         if (out?.userId && data.id) patchAtelierHid(data.id, out.userId)
+        // Nouvelle fiche seulement (Make partait au record créé). Pas sur un doublon.
+        pushAtelierAc(cleanFields)
         return res.json({ id: data.id })
       } finally {
         atelierInflight.delete(emailKey)

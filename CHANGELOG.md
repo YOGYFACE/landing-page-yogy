@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-17
+
+### ✨ Added
+
+- **Opt-in atelier** : le contact ActiveCampaign (tag `[atelier] registered`) est créé depuis le serveur, à la place du scénario Make. Le contact existant n’est pas supprimé : s’il est encore dans YOGY-WEBI-MARDI on l’en sort, puis le tag est retiré et reposé. Réseau, 429 et 5xx : 3 essais (1 min, 5 min, 15 min).
+
 ## 2026-12-13
 
 ### 🔧 Changed
