@@ -73,6 +73,13 @@ export default function FunnelOptinModal({ open, onClose }) {
     // Longueur + préfixe mobile + anti-numéros bidon (peur du spam).
     const phone = toE164(dial, form.phone, { iso: form.iso, mobileOnly: true })
     if (!phone) {
+      // Le refus s’arrête ici : le serveur ne voit pas le numéro. Un signal sans e-mail.
+      fetch('/api/ops/ping', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ step: 'phone' }),
+        keepalive: true,
+      }).catch(() => {})
       setError(PHONE_TRUST_MESSAGE)
       return
     }

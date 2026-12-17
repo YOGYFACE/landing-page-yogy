@@ -19,6 +19,7 @@
  *   WEBI_APP_URL / INSCRIPTION_WEBHOOK_SECRET — identity cookie + ping /vente
  *   Funnel track : POST /api/funnel/track → PATCH colonnes Inscriptions
  */
+import { createHash } from 'crypto'
 import express from 'express'
 import fs from 'fs'
 import path from 'path'
@@ -35,6 +36,8 @@ import { handleCapiEvent } from './lib/meta-capi.js'
 import { handleReplayYoutube } from './lib/replay-youtube.js'
 import { findStudioWebinarId, studioWebinarName } from './lib/atelier-webinar.js'
 import { pushAtelierAc } from './lib/ac-atelier.js'
+import { maskEmail, opsEvent, opsSnapshot, opsSubscribe } from './lib/ops-log.js'
+import { opsPageHtml } from './lib/ops-page.js'
 import {
   handleCheckEmail,
   validateEmailDomain,
@@ -135,6 +138,37 @@ const cleanEnv = (value, fallback) =>
   (value ?? fallback).trim().replace(/^["']|["']$/g, '')
 const REVIEW_USER = cleanEnv(process.env.REVIEW_USER, 'yogyface')
 const REVIEW_PASSWORD = cleanEnv(process.env.REVIEW_PASSWORD, 'reset-2026')
+
+function opsToken() {
+  return createHash('sha256').update(`${REVIEW_USER}:${REVIEW_PASSWORD}:ops`).digest('hex')
+}
+
+function basicOk(req) {
+  const [scheme, encoded] = (req.headers.authorization || '').split(' ')
+  if (scheme !== 'Basic' || !encoded) return false
+  const [user, pass] = Buffer.from(encoded, 'base64').toString().split(':')
+  return user === REVIEW_USER && pass === REVIEW_PASSWORD
+}
+
+function opsAuthed(req) {
+  if (basicOk(req)) return true
+  const hit = String(req.headers.cookie || '')
+    .split(';')
+    .map((part) => part.trim())
+    .find((part) => part.startsWith('yf_ops='))
+  return hit?.slice('yf_ops='.length) === opsToken()
+}
+
+function denyOps(res) {
+  res.set('WWW-Authenticate', 'Basic realm="YoGyFace ops"')
+  return res.status(401).type('text').send('Accès restreint.')
+}
+
+function logOptin(table, channel, ok, title, email) {
+  if (table !== 'Atelier gratuit' && table !== "Liste d'attente") return
+  const who = table === 'Atelier gratuit' ? 'Atelier' : 'Liste'
+  opsEvent({ channel, ok, title: `${who} · ${title}`, detail: maskEmail(email) })
+}
 
 app.use((req, res, next) => {
   const isProtected = REVIEW_PROTECTED.some(
@@ -411,6 +445,7 @@ app.post('/api/airtable', async (req, res) => {
     if (table === "Liste d'attente" || table === 'Atelier gratuit') {
       const email = cleanFields.Email
       if (!email || !EMAIL_RE.test(String(email))) {
+        logOptin(table, 'formulaire', false, 'e-mail invalide', email)
         return res.status(400).json({ error: 'Email invalide' })
       }
       if (!cleanFields['Prénom']) cleanFields['Prénom'] = '—'
@@ -421,12 +456,14 @@ app.post('/api/airtable', async (req, res) => {
       const iso = String(cleanFields.Country || '').trim().toUpperCase()
       if (!isValidE164Phone(phone, { iso, mobileOnly: true })) {
         // Même copy que l’opt-in (numéros bidon / peur du spam).
+        logOptin(table, 'formulaire', false, 'numéro refusé', cleanFields.Email)
         return res.status(400).json({ error: PHONE_TRUST_MESSAGE })
       }
       cleanFields.Phone = phone
       // Domaine e-mail : typos ciblées + MX (plus de “correction” IA post-optin).
       const emailCheck = await validateEmailDomain(cleanFields.Email)
       if (!emailCheck.ok) {
+        logOptin(table, 'formulaire', false, 'domaine refusé', cleanFields.Email)
         return res.status(400).json({
           error: emailDomainErrorMessage(emailCheck),
           code: emailCheck.code,
@@ -440,7 +477,11 @@ app.post('/api/airtable', async (req, res) => {
       const existing = await findByEmail(table, cleanFields.Email)
       if (existing) {
         const flagged = await flagWaitlistDuplicate(existing.id)
-        if (!flagged) return res.status(502).json({ error: 'Enregistrement impossible' })
+        if (!flagged) {
+          logOptin(table, 'airtable', false, 'doublon non marqué', cleanFields.Email)
+          return res.status(502).json({ error: 'Enregistrement impossible' })
+        }
+        logOptin(table, 'airtable', true, 'déjà inscrite', cleanFields.Email)
         return res.json({ id: existing.id, existing: true })
       }
     }
@@ -487,6 +528,7 @@ app.post('/api/airtable', async (req, res) => {
           })
           if (out?.hid) setHidCookie(res, out.hid, req)
           if (out?.userId) patchAtelierHid(existing.id, out.userId)
+          logOptin(table, 'airtable', true, 'déjà inscrite', cleanFields.Email)
           return res.json({ id: existing.id, existing: true })
         }
 
@@ -505,6 +547,7 @@ app.post('/api/airtable', async (req, res) => {
         if (!r.ok) {
           resolveInflight(null)
           console.error('Airtable error:', r.status, data?.error)
+          logOptin(table, 'airtable', false, 'écriture refusée', cleanFields.Email)
           return res.status(502).json({ error: 'Enregistrement impossible' })
         }
         resolveInflight(data.id)
@@ -518,6 +561,7 @@ app.post('/api/airtable', async (req, res) => {
         if (out?.userId && data.id) patchAtelierHid(data.id, out.userId)
         // Nouvelle fiche seulement (Make partait au record créé). Pas sur un doublon.
         pushAtelierAc(cleanFields)
+        logOptin(table, 'airtable', true, 'fiche créée', cleanFields.Email)
         return res.json({ id: data.id })
       } finally {
         atelierInflight.delete(emailKey)
@@ -540,9 +584,11 @@ app.post('/api/airtable', async (req, res) => {
     if (!r.ok) {
       // On ne renvoie pas le détail Airtable au client (fuite d'info)
       console.error('Airtable error:', r.status, data?.error)
+      logOptin(table, 'airtable', false, 'écriture refusée', cleanFields.Email)
       return res.status(502).json({ error: 'Enregistrement impossible' })
     }
 
+    logOptin(table, 'airtable', true, 'fiche créée', cleanFields.Email)
     return res.json({ id: data.id })
   } catch (e) {
     console.error('Server error:', e)
@@ -632,6 +678,49 @@ app.post('/api/capi-event', handleCapiEvent)
 app.post('/api/stripe/checkout', createCheckoutSession)
 app.get('/api/stripe/session', getCheckoutSession)
 app.post('/api/stripe/upsell', chargeUpsell)
+
+const pingHits = new Map()
+
+app.get('/ops', (req, res) => {
+  if (!opsAuthed(req)) return denyOps(res)
+  res.setHeader(
+    'Set-Cookie',
+    `yf_ops=${opsToken()}; HttpOnly; SameSite=Lax; Path=/; Max-Age=43200`,
+  )
+  return res.type('html').send(opsPageHtml())
+})
+
+app.get('/api/ops/stream', (req, res) => {
+  if (!opsAuthed(req)) return denyOps(res)
+  res.set({
+    'Content-Type': 'text/event-stream',
+    'Cache-Control': 'no-cache, no-transform',
+    Connection: 'keep-alive',
+  })
+  res.flushHeaders?.()
+  res.write(`event: snapshot\ndata: ${JSON.stringify(opsSnapshot())}\n\n`)
+  const stop = opsSubscribe((event) => {
+    res.write(`data: ${JSON.stringify(event)}\n\n`)
+  })
+  const beat = setInterval(() => res.write(':\n\n'), 15_000)
+  req.on('close', () => {
+    clearInterval(beat)
+    stop()
+  })
+})
+
+app.post('/api/ops/ping', (req, res) => {
+  if (req.body?.step !== 'phone') return res.status(400).end()
+  const ip = req.ip || '0'
+  const now = Date.now()
+  const recent = (pingHits.get(ip) || []).filter((t) => now - t < 60_000)
+  if (recent.length >= 20) return res.status(429).end()
+  recent.push(now)
+  pingHits.set(ip, recent)
+  const source = req.body?.source === 'liste' ? 'Liste' : 'Atelier'
+  opsEvent({ channel: 'formulaire', ok: false, title: `${source} · numéro refusé`, detail: 'avant envoi' })
+  return res.status(204).end()
+})
 
 const DIST = path.join(__dirname, 'dist')
 const NOT_FOUND = path.join(DIST, '404.html')

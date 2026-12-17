@@ -70,6 +70,12 @@ export default function ListeAttente() {
     const dial = PHONE_COUNTRIES.find((c) => c.iso === form.iso)?.dial || "33";
     const phone = toE164(dial, form.phone);
     if (String(form.phone || "").replace(/\D/g, "") && !phone) {
+      fetch("/api/ops/ping", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ step: "phone", source: "liste" }),
+        keepalive: true,
+      }).catch(() => {});
       setError("Indique un numéro de téléphone valide, ou laisse le champ vide.");
       return;
     }
