@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-19
+
+### 🐛 Fixed
+
+- **Opt-in atelier** : la sortie d’ActiveCampaign cible l’automation par son id `30` (« YOGY- WEBI - MARDI »). Le nom cherché avant ne correspondait pas, donc un lead encore dedans ne pouvait pas rentrer.
+
 ## 2026-12-17
 
 ### ✨ Added

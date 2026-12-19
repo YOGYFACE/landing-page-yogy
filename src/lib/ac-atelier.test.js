@@ -74,7 +74,7 @@ describe('atelier AC', () => {
     assert.deepEqual(activeEnrollmentIds(rows, '5'), ['15'])
   })
 
-  it('sort de YOGY-WEBI-MARDI avant de reposer le tag', async () => {
+  it('sort de l’automation 30 avant de reposer le tag', async () => {
     const calls = []
     const fetch = async (url, init) => {
       calls.push(`${init.method} ${url}`)
@@ -108,6 +108,32 @@ describe('atelier AC', () => {
       'DELETE https://ac.example/api/3/contactTags/44',
       'POST https://ac.example/api/3/contactTags',
     ])
+  })
+
+  it('sort par défaut de l’automation 30, sans chercher le nom', async () => {
+    const deleted = []
+    const fetch = async (url, init) => {
+      if (url.endsWith('/contact/sync')) {
+        return { ok: true, status: 200, json: async () => ({ contact: { id: '9' } }) }
+      }
+      if (url.endsWith('/contactAutomations')) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({ contactAutomations: [{ id: '15', automation: '30', status: '1' }] }),
+        }
+      }
+      if (init.method === 'DELETE' && url.includes('/contactAutomations/')) deleted.push(url)
+      if (url.endsWith('/contactTags')) {
+        return { ok: true, status: 200, json: async () => ({ contactTags: [] }) }
+      }
+      return { ok: true, status: 201, json: async () => ({}) }
+    }
+    await syncAtelierAc(
+      { Email: 'a@b.co' },
+      { fetch, baseUrl: 'https://ac.example', apiKey: 'secret' },
+    )
+    assert.deepEqual(deleted, ['https://ac.example/api/3/contactAutomations/15'])
   })
 
   it('relance après un 503, pas après un 400', async () => {
