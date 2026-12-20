@@ -36,6 +36,7 @@ import { handleCapiEvent } from './lib/meta-capi.js'
 import { handleReplayYoutube } from './lib/replay-youtube.js'
 import { findStudioWebinarId, studioWebinarName } from './lib/atelier-webinar.js'
 import { pushAtelierAc } from './lib/ac-atelier.js'
+import { pushJanvierVip } from './lib/ac-janvier.js'
 import { maskEmail, opsEvent, opsSnapshot, opsSubscribe } from './lib/ops-log.js'
 import { opsPageHtml } from './lib/ops-page.js'
 import {
@@ -108,6 +109,11 @@ const NOINDEX_PATHS = [
   '/replay-gratuit',
   '/bonus-live',
   '/confirmation-achat-bienvenue',
+  // Launch janvier 2027
+  '/vip-janvier',
+  '/vip-janvier-1clic',
+  '/studio-janvier',
+  '/studio-janvier-lives',
 ]
 app.use((req, res, next) => {
   if (NOINDEX_PATHS.some((p) => req.path === p || req.path.startsWith(p + '/'))) {
@@ -611,7 +617,7 @@ app.post('/api/vente-hit', async (req, res) => {
     })
     if (out.hid) setHidCookie(res, out.hid, req)
     const userId = out.userId || hidUserId(hid)
-    const isVente = pathName === '/vente' || pathName === '/vente-vip' || pathName === '/vente-10x' || pathName === '/vente-6x'
+    const isVente = pathName === '/vente' || pathName === '/vente-vip' || pathName === '/vente-10x' || pathName === '/vente-6x' || pathName === '/studio-janvier'
     if (record && isVente && userId) {
       patchInscriptionVente(userId).catch((e) => console.error('vente-hit airtable:', e))
     }
@@ -655,6 +661,22 @@ app.post('/api/funnel/track', async (req, res) => {
   } catch (e) {
     console.error('funnel track:', e)
     return res.status(500).json({ error: 'Erreur serveur' })
+  }
+})
+
+/** Liste VIP janvier : tag AC. Appelé par le navigateur (pas au GET : scanners mail). */
+app.post('/api/janvier/vip', async (req, res) => {
+  const email = String(req.body?.email || '').replace(/ /g, '+').trim().slice(0, 200)
+  const prenom = String(req.body?.prenom || '').trim().slice(0, 80)
+  const source = req.body?.source === '1clic' ? '1clic' : 'quiz'
+  if (!EMAIL_RE.test(email) || email === '%EMAIL%') {
+    return res.status(400).json({ error: 'Email invalide' })
+  }
+  try {
+    const out = await pushJanvierVip({ email, prenom, source })
+    return res.json({ ok: true, skipped: !!out?.skipped })
+  } catch {
+    return res.status(502).json({ error: 'Inscription impossible pour le moment' })
   }
 })
 

@@ -7,7 +7,7 @@ import {
   readPrefillContact,
 } from './stripe-checkout'
 
-const VENTE_PATHS = new Set(['/vente', '/vente-vip', '/vente-10x', '/vente-6x'])
+const VENTE_PATHS = new Set(['/vente', '/vente-vip', '/vente-10x', '/vente-6x', '/studio-janvier'])
 const SKIP = new Set(['/liste-attente', '/merci-liste-attente'])
 
 function urlEmail(url) {

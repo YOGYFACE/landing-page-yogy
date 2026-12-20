@@ -69,7 +69,9 @@ export default function Layout() {
     pathname === '/confirmation-inscription' ||
     pathname === '/video-01' ||
     pathname === '/video-02' ||
-    pathname === '/video-03'
+    pathname === '/video-03' ||
+    pathname.startsWith('/vip-janvier') ||
+    pathname.startsWith('/studio-janvier')
   // Offre + liste fermée + légal depuis le tunnel : logo seul, pas de nav/footer.
   const funnel =
     pathname === '/vente' ||
