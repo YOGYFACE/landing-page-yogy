@@ -35,7 +35,7 @@ export const JANV_VIP_SOURCES = {
 /** Prix en centimes. Le serveur reste la source de vérité (stripe-offers.js). */
 export const JANV_PRICES = {
   // Plusieurs fois (Marin, 20 déc) : 6× max sur 299 €, 5× max sur 199 €.
-  complet: { onceCents: 29900, monthlyCents: 4990, months: 6, compareAtCents: 35900 },
+  complet: { onceCents: 29900, monthlyCents: 4983, months: 6, compareAtCents: 35900 },
   solo: { onceCents: 19900, monthlyCents: 3980, months: 5 },
 }
 

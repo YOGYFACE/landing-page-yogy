@@ -168,7 +168,7 @@ export const PLANS = {
       unit_amount: JANV_PRICES.complet.monthlyCents,
       recurring: { interval: "month" },
       product_data: {
-        name: "YoGyFace Studio + 12 lives (6 × 49,90 €)",
+        name: "YoGyFace Studio + 12 lives (6 × 49,83 €)",
         description: `${JANV_COMPLET_DESCRIPTION} · 6 mensualités`,
         images: [PRODUCT_IMAGE],
       },

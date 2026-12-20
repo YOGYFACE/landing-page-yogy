@@ -71,7 +71,7 @@ test('pack de lives : montant serveur, 12 par défaut, metadata app', () => {
 
 test('format euros et lien quiz', () => {
   assert.equal(eurosFr(29900), '299')
-  assert.equal(eurosFr(4990), '49,90')
+  assert.equal(eurosFr(4983), '49,83')
   assert.equal(janvQuizHref('', {}), '')
   const href = janvQuizHref('https://quiz.example/q?x=1', { email: 'a@b.co', prenom: 'Léa' })
   assert.match(href, /email=a%40b\.co/)
