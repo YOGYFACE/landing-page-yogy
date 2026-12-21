@@ -2,6 +2,10 @@
 
 ## 2026-12-21
 
+### 🐛 Fixed
+
+- Les images `/emails/janv27/` n'étaient pas versionnées : la règle `emails/` du .gitignore les excluait. Elle ne vise plus que le dossier `/emails/` à la racine.
+
 ### ✨ Added
 
 - Images des emails du launch hébergées sous `/emails/janv27/` (21 fichiers jpg + logo.png) pour ActiveCampaign.

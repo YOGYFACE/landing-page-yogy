@@ -7,5 +7,5 @@ dist
 .DS_Store
 tools/
 docs/
-emails/
+/emails/
 .cursor/mcp.json
