@@ -77,7 +77,7 @@ test('save : ligne Inscriptions de l’URL si son email correspond, ligne Launch
   const calls = []
   const doFetch = async (url, init = {}) => {
     calls.push({ url, method: init.method || 'GET', body: init.body ? JSON.parse(init.body) : null })
-    if (url.includes('/recAAAAAAAAAAAAAA?')) return { ok: true, json: async () => ({ id: 'recAAAAAAAAAAAAAA', fields: { Email: 'A@b.co ' } }) }
+    if (url.endsWith('/recAAAAAAAAAAAAAA')) return { ok: true, json: async () => ({ id: 'recAAAAAAAAAAAAAA', fields: { Email: 'A@b.co ' } }) }
     return { ok: true, json: async () => ({ id: 'recLLLLLLLLLLLLLL' }) }
   }
   const q = parseQuizBody({ email: 'a@b.co', airtableRecordID: 'recAAAAAAAAAAAAAA', answers: FULL, photo: { type: 'image/jpeg', data: 'aGVsbG8=' } })
@@ -93,7 +93,7 @@ test('save : email différent sur la ligne de l’URL → recherche, sinon créa
   const calls = []
   const doFetch = async (url, init = {}) => {
     calls.push({ url, method: init.method || 'GET' })
-    if (url.includes('/recAAAAAAAAAAAAAA?')) return { ok: true, json: async () => ({ id: 'recAAAAAAAAAAAAAA', fields: { Email: 'autre@x.fr' } }) }
+    if (url.endsWith('/recAAAAAAAAAAAAAA')) return { ok: true, json: async () => ({ id: 'recAAAAAAAAAAAAAA', fields: { Email: 'autre@x.fr' } }) }
     if (url.includes('filterByFormula')) return { ok: true, json: async () => ({ records: [] }) }
     if (url.endsWith('/tblY')) return { ok: true, json: async () => ({ id: 'recNEWNEWNEWNEWNE' }) }
     return { ok: true, json: async () => ({ id: 'recLLLLLLLLLLLLLL' }) }

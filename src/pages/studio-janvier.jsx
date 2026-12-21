@@ -8,7 +8,6 @@ import TrustpilotStars from "../components/trustpilot-stars";
 import { captureEvent } from "../lib/analytics";
 import { readPrefillContact, readPrefillEmail, startCheckoutSession } from "../lib/stripe-checkout";
 import {
-  JANV_LIVES_PACKS,
   JANV_PRICES,
   JANV_SALES_END,
   JANV_SALES_START,
@@ -45,7 +44,6 @@ const FORMULES = {
       ["Coachings live", false],
       ["Garantie résultats 6 mois", false],
     ],
-    note: "Tu pourras ajouter des lives juste après ton achat.",
   },
   complet: {
     name: "STUDIO + 12 LIVES",
@@ -82,7 +80,7 @@ const CHOOSE = {
   solo: [
     "tu es à l'aise pour suivre une vidéo seule et te corriger",
     "tu veux d'abord découvrir ton diagnostic et ton programme",
-    "tu préfères ajouter des lives plus tard, si tu en sens le besoin",
+    "tu préfères avancer à ton rythme, sans rendez-vous fixe",
   ],
   complet: [
     "tu veux être sûre de faire les bons gestes dès le début",
@@ -204,7 +202,7 @@ function FormuleCard({ id, open, onBuy, busy }) {
         ))}
       </ul>
 
-      <p className={`mt-5 text-[13.5px] ${dark ? "text-white/65" : "text-gris"}`}>{f.note}</p>
+      {f.note && <p className={`mt-5 text-[13.5px] ${dark ? "text-white/65" : "text-gris"}`}>{f.note}</p>}
 
       <div className="mt-auto pt-7">
         <button
@@ -462,24 +460,6 @@ export default function StudioJanvier() {
                   {error}
                 </p>
               )}
-              <div className="mt-6 flex flex-col md:flex-row items-center justify-between gap-4 rounded-3xl px-6 py-5" style={{ background: JV.rose }}>
-                <div>
-                  <p className="font-display font-black text-[17px]" style={{ color: JV.nuit }}>
-                    Lives en option avec la formule 199 €
-                  </p>
-                  <p className="text-[13.5px] text-gris">Proposés en 1 clic juste après ton achat.</p>
-                </div>
-                <div className="flex gap-2.5">
-                  {JANV_LIVES_PACKS.map((p) => (
-                    <div key={p.id} className="rounded-2xl bg-white px-4 py-2.5 text-center">
-                      <p className="font-display font-black text-[17px]" style={{ color: JV.bordeaux }}>
-                        {eurosFr(p.amountCents)}€
-                      </p>
-                      <p className="text-[12px] text-gris">{p.lives} lives</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
             </>
           )}
         </div>
