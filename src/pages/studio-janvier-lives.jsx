@@ -144,7 +144,7 @@ export default function StudioJanvierLives() {
                     aria-checked={on}
                     onClick={() => setPick(p.id)}
                     className={`relative rounded-3xl px-3 py-5 md:py-7 transition ${
-                      on ? "bg-white text-[#3F0A1F] shadow-[0_18px_40px_rgba(0,0,0,0.35)] scale-[1.03]" : "bg-white/[0.07] ring-1 ring-white/15 hover:bg-white/[0.12]"
+                      on ? "bg-white text-[#3F0A1F] ring-2 ring-[#D1A256] shadow-[0_18px_40px_rgba(0,0,0,0.35)] scale-[1.03]" : "bg-[#FFF8F4] text-[#3F0A1F] hover:bg-white"
                     }`}
                   >
                     {p.best && (
@@ -156,11 +156,11 @@ export default function StudioJanvierLives() {
                       </span>
                     )}
                     <p className="font-display font-black text-[2.4rem] md:text-[3rem] leading-none tracking-tighter">{p.lives}</p>
-                    <p className={`text-[13px] ${on ? "text-gris" : "text-white/60"}`}>lives</p>
-                    <p className="mt-3 font-display font-black text-[1.4rem] md:text-[1.6rem]" style={{ color: on ? JV.bordeaux : JV.orClair }}>
+                    <p className={`text-[13px] ${"text-gris"}`}>lives</p>
+                    <p className="mt-3 font-display font-black text-[1.4rem] md:text-[1.6rem]" style={{ color: JV.bordeaux }}>
                       {eurosFr(p.amountCents)} €
                     </p>
-                    <p className={`text-[11.5px] ${on ? "text-gris" : "text-white/50"}`}>
+                    <p className={`text-[11.5px] ${"text-gris"}`}>
                       soit {eurosFr(Math.round(p.amountCents / p.lives))} € le live
                     </p>
                   </button>
