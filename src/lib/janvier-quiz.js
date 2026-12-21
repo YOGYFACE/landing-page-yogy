@@ -1,5 +1,5 @@
 /**
- * Quiz du tirage de Noël (launch janvier 2027), sur /vip-janvier.
+ * Quiz du tirage de Noël (launch janvier 2027), sur /quizz-de-noel-c et /quizz-de-noel-f.
  * Variante « chaudes » validée par Marin le 21/12 (spec :
  * project-files emails-noel-janvier-2027/quiz-lp/quiz-chaudes.md).
  * But : construire une routine perso et donner à Laury la matière de ses retours.

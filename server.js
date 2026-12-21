@@ -73,7 +73,7 @@ app.use(
 // Webhook Stripe : body brut pour la signature (AVANT express.json).
 app.post('/api/stripe/webhook', express.raw({ type: 'application/json' }), handleStripeWebhook)
 
-// Quiz du tirage (/vip-janvier) : body plus gros pour la photo facultative.
+// Quiz du tirage (/quizz-de-noel-c|f) : body plus gros pour la photo facultative.
 // Déclaré AVANT express.json global (32 kb), sinon 413 avec photo.
 app.post('/api/janvier/quiz', express.json({ limit: '7mb' }), async (req, res) => {
   const q = parseQuizBody(req.body || {})
@@ -137,6 +137,8 @@ const NOINDEX_PATHS = [
   '/bonus-live',
   '/confirmation-achat-bienvenue',
   // Launch janvier 2027
+  '/quizz-de-noel-c',
+  '/quizz-de-noel-f',
   '/vip-janvier',
   '/vip-janvier-froides',
   '/studio-janvier',
@@ -784,6 +786,9 @@ const LEGACY_REDIRECTS = {
   '/cadeaux-123': '/cadeau3',
   // Diagnostic Typeform / outil externe (sans email ni UTM).
   '/diagnosticrevelateurygf': 'https://diagnostic.yogyface.fr/fw3rd9m9d',
+  // LP du quiz de Noël renommées par Marin (21/12/2026), query (email, prenom…) conservée.
+  '/vip-janvier': '/quizz-de-noel-c',
+  '/vip-janvier-froides': '/quizz-de-noel-f',
 }
 
 app.use((req, res, next) => {
