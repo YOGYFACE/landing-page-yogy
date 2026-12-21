@@ -370,19 +370,19 @@ export default function StudioJanvier() {
             POURQUOI TES EXERCICES TROUVÉS SUR INTERNET NE MARCHENT PAS
           </h2>
           <div className="mt-8 grid md:grid-cols-2 gap-4 text-left">
-            <div className="rounded-3xl bg-white/[0.06] ring-1 ring-white/10 p-6">
-              <p className="font-display font-black text-[18px]" style={{ color: JV.orClair }}>
+            <div className="rounded-3xl bg-[#FFF8F4] p-6 shadow-[0_10px_30px_rgba(0,0,0,0.18)]">
+              <p className="font-display font-black text-[18px]" style={{ color: JV.bordeaux }}>
                 Un muscle trop contracté
               </p>
-              <p className="mt-2 text-white/75 text-[15px] leading-relaxed">
+              <p className="mt-2 text-[#3b2330] text-[15px] leading-relaxed">
                 Qu'on tonifie encore, ça marque davantage. Il faut d'abord le relâcher.
               </p>
             </div>
-            <div className="rounded-3xl bg-white/[0.06] ring-1 ring-white/10 p-6">
-              <p className="font-display font-black text-[18px]" style={{ color: JV.orClair }}>
+            <div className="rounded-3xl bg-[#FFF8F4] p-6 shadow-[0_10px_30px_rgba(0,0,0,0.18)]">
+              <p className="font-display font-black text-[18px]" style={{ color: JV.bordeaux }}>
                 Un muscle endormi
               </p>
-              <p className="mt-2 text-white/75 text-[15px] leading-relaxed">
+              <p className="mt-2 text-[#3b2330] text-[15px] leading-relaxed">
                 Qu'on ne réveille jamais, ça continue de tomber. Il faut le cibler, au bon moment.
               </p>
             </div>

@@ -64,8 +64,8 @@ function Arch({ src, className = "w-[62%]" }) {
 
 function StudyBox({ study }) {
   return (
-    <div className="mt-5 rounded-2xl bg-white/[0.06] px-5 py-4 text-[14.5px] leading-relaxed text-white/85 ring-1" style={{ "--tw-ring-color": `${JV.or}66` }}>
-      <p className="mb-1.5 flex items-center gap-2 font-semibold" style={{ color: JV.orClair }}>
+    <div className="mt-5 rounded-2xl bg-[#FFF8F4] px-5 py-4 text-[14.5px] leading-relaxed text-[#3b2330] [&_b]:text-[#5C1230]">
+      <p className="mb-1.5 flex items-center gap-2 font-semibold" style={{ color: JV.bordeaux }}>
         <Sparkle size={13} style={{ color: JV.or }} />
         {study[0]}
       </p>
@@ -161,8 +161,8 @@ export function InfoScreen({ step, answers, onNext }) {
                 {text}
               </div>
             ) : (
-              <div key={title} className="rounded-2xl border border-dashed border-white/40 bg-white/[0.05] px-5 py-4 text-[14.5px] leading-relaxed text-white/70">
-                <b className="mb-0.5 block text-[15.5px] text-white line-through decoration-[#D1A256aa]">{title}</b>
+              <div key={title} className="rounded-2xl border border-dashed border-[#5C1230]/30 bg-[#FFF8F4]/90 px-5 py-4 text-[14.5px] leading-relaxed text-[#3b2330]/75">
+                <b className="mb-0.5 block text-[15.5px] text-[#3F0A1F] line-through decoration-[#D1A256aa]">{title}</b>
                 {text}
               </div>
             ),
@@ -187,7 +187,7 @@ export function TrueFalseScreen({ step, value, onAnswer, onNext, total }) {
       <p className="text-[12px] font-semibold uppercase tracking-[0.16em]" style={{ color: JV.orClair }}>
         Vrai ou faux · {step.n} sur {total}
       </p>
-      <div className="mt-5 rounded-3xl bg-white/[0.06] px-5 py-6 ring-1 ring-white/15">
+      <div className="mt-5 rounded-3xl bg-[#FFF8F4] text-[#3F0A1F] px-5 py-6">
         <h2 className="font-display font-extrabold text-[clamp(1.35rem,4.8vw,1.8rem)] leading-[1.15]">{fr(step.title)}</h2>
       </div>
       <div className="mt-4 grid grid-cols-2 gap-3">
@@ -199,7 +199,7 @@ export function TrueFalseScreen({ step, value, onAnswer, onNext, total }) {
             onClick={() => onAnswer(o)}
             aria-pressed={value === o}
             className={`rounded-2xl py-4 font-display text-[18px] font-extrabold transition ${
-              value === o ? "bg-white text-[#3F0A1F]" : "bg-white/[0.07] text-white ring-1 ring-white/20 enabled:hover:bg-white/[0.12]"
+              value === o ? "bg-white text-[#3F0A1F] ring-2 ring-[#D1A256]" : "bg-[#FFF8F4] text-[#3F0A1F] enabled:hover:bg-white"
             } ${answered && value !== o ? "opacity-50" : ""}`}
           >
             {o}
