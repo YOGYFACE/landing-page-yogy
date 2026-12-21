@@ -1,7 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
-  NO_ZONE2,
   QUIZ_CHAUDES,
   answersSummary,
   preoccupationFor,
@@ -15,8 +14,6 @@ import { parseQuizBody, quizAirtableFields, saveQuiz } from '../../lib/janvier-q
 const FULL = {
   zone: 'Regard',
   probleme: 'Cernes ou poches',
-  zone2: 'Cou',
-  probleme2: 'Double menton',
   age: '45-54 ans',
   peau_epaisseur: 'Normale',
   temps: '10 minutes',
@@ -30,10 +27,10 @@ const FULL = {
   priorite_laury: 'Mes cernes',
 }
 
-test('15 écrans max, probleme2 seulement si une 2e zone', () => {
-  assert.equal(QUIZ_CHAUDES.length, 16)
-  assert.equal(visibleSteps(QUIZ_CHAUDES, { zone2: NO_ZONE2 }).length, 15)
-  assert.equal(visibleSteps(QUIZ_CHAUDES, { zone2: 'Cou' }).length, 16)
+test('chaudes : 13 questions + photo, pas de 2e zone', () => {
+  assert.equal(QUIZ_CHAUDES.length, 14)
+  assert.equal(visibleSteps(QUIZ_CHAUDES, {}).length, 14)
+  assert.ok(!QUIZ_CHAUDES.some((s) => s.id === 'zone2'))
 })
 
 test('choix exclusif « Aucune »', () => {
@@ -57,9 +54,7 @@ test('sanitize : garde les choix connus, signale les manquants', () => {
   assert.equal(answers.extra, undefined)
   const ok = sanitizeAnswers(FULL)
   assert.deepEqual(ok.missing, [])
-  const noZone2 = sanitizeAnswers({ ...FULL, zone2: NO_ZONE2 })
-  assert.equal(noZone2.answers.probleme2, undefined)
-  assert.match(answersSummary(ok.answers), /Et sur cou, qu'est-ce qui te gêne le plus \?\n→ Double menton/)
+  assert.match(answersSummary(ok.answers), /Tu as quel âge \?\n→ 45-54 ans/)
 })
 
 test('corps serveur : email, recordID, photo', () => {

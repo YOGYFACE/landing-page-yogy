@@ -115,11 +115,7 @@ export default function JanvierQuiz({ variant = "chaudes", lead = {}, onClose })
     setAnswers((a) => {
       const out = { ...a, [id]: value };
       // Changer de zone efface le problème lié (ses choix dépendent de la zone).
-      if (id === "zone") {
-        delete out.probleme;
-        if (out.zone2 === value) delete out.zone2;
-      }
-      if (id === "zone" || id === "zone2") delete out.probleme2;
+      if (id === "zone") delete out.probleme;
       return out;
     });
   };

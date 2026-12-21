@@ -51,10 +51,8 @@ export const PROBLEMES = {
   ],
 }
 
-export const NO_ZONE2 = "Non, c'est tout"
-
 /**
- * Écrans de la variante chaudes. type : single | multi | text | photo.
+ * Écrans de la variante chaudes (pas de 2e zone, Marin 21/12). type : single | multi | text | photo.
  * `when(answers)` : écran affiché seulement si vrai. `exclusive` : choix qui
  * décoche les autres (« Aucune »). `options` peut être une fonction des réponses.
  */
@@ -65,19 +63,6 @@ export const QUIZ_CHAUDES = [
     type: 'single',
     title: "Qu'est-ce qui te gêne le plus sur cette zone ?",
     options: (a) => (PROBLEMES[a.zone] || []).map(([label]) => label),
-  },
-  {
-    id: 'zone2',
-    type: 'single',
-    title: 'Et une deuxième zone, si tu en as une ?',
-    options: (a) => [...ZONES.filter((z) => z !== a.zone), NO_ZONE2],
-  },
-  {
-    id: 'probleme2',
-    type: 'single',
-    title: (a) => `Et sur ${zoneLabel(a.zone2)}, qu'est-ce qui te gêne le plus ?`,
-    when: (a) => !!a.zone2 && a.zone2 !== NO_ZONE2,
-    options: (a) => (PROBLEMES[a.zone2] || []).map(([label]) => label),
   },
   {
     id: 'age',
@@ -365,17 +350,12 @@ export const QUIZ_COPY = {
   },
 }
 
-function zoneLabel(z) {
-  const s = String(z || '')
-  return s ? s.charAt(0).toLowerCase() + s.slice(1) : 'cette zone'
-}
-
 /** Valeur résolue d'une propriété qui peut dépendre des réponses. */
 export function resolve(value, answers) {
   return typeof value === 'function' ? value(answers || {}) : value
 }
 
-/** Écrans visibles pour ces réponses (probleme2 seulement si zone2 choisie). */
+/** Écrans visibles pour ces réponses (écrans avec `when`). */
 export function visibleSteps(steps, answers = {}) {
   return steps.filter((s) => !s.when || s.when(answers))
 }
@@ -409,7 +389,7 @@ export function preoccupationFor(zone, probleme, table = PROBLEMES) {
 export function sanitizeAnswers(raw = {}, steps = QUIZ_CHAUDES) {
   const answers = {}
   const missing = []
-  // Deux passes : les options de probleme/zone2 dépendent de zone.
+  // Deux passes : les options de probleme dépendent de zone.
   for (const step of steps) {
     if (step.type === 'photo') continue
     if (step.when && !step.when(answers)) continue
