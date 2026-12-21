@@ -1,4 +1,6 @@
+import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
+import JanvierQuiz from "../components/janvier-quiz";
 import SEO from "../components/SEO";
 import FunnelFooter from "../components/funnel-footer";
 import TrustpilotStars from "../components/trustpilot-stars";
@@ -7,9 +9,7 @@ import { waitlistEmailFromSearch, waitlistPrenomFromSearch } from "../lib/waitli
 import {
   JANV_DRAW_DATE_LABEL,
   JANV_DRAW_WINNERS,
-  JANV_QUIZ_URL,
   JANV_SALES_START,
-  janvQuizHref,
   janvSalesPhase,
 } from "../lib/janvier-launch";
 import {
@@ -28,7 +28,7 @@ const STEPS = [
     n: "1",
     when: "Maintenant",
     title: "Tu fais ton quiz visage",
-    text: "2 minutes pour me dire ce qui te préoccupe et me montrer ton visage. C'est ce qui t'inscrit sur ma liste VIP.",
+    text: "3 minutes pour me dire ce qui te préoccupe, ton rythme et tes habitudes. C'est ce qui t'inscrit sur ma liste VIP.",
   },
   {
     n: "2",
@@ -51,57 +51,52 @@ const LECTURE = [
   "Tu repars avec tes 2 ou 3 priorités pour 2027",
 ];
 
-/** Bouton quiz : pose le tag VIP si l'email vient du lien AC, puis ouvre le quiz. */
-function QuizButton({ email, prenom, label, className = "" }) {
-  const href = janvQuizHref(JANV_QUIZ_URL, { email, prenom });
-  if (!href) {
-    return (
-      <span
-        className={`inline-flex items-center justify-center gap-2 rounded-full px-7 py-4 font-display font-bold text-[15px] md:text-[16px] tracking-tight opacity-80 cursor-not-allowed ${className}`}
-        style={{ background: JV.or, color: JV.nuit }}
-        title="Lien du quiz à venir"
-      >
-        Le quiz arrive très vite ✨
-      </span>
-    );
-  }
-  const onClick = () => {
-    captureEvent("janv_vip_quiz_click");
-    if (!email) return;
-    // keepalive : la requête part même si la page change tout de suite.
-    fetch("/api/janvier/vip", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, prenom, source: "quiz" }),
-      keepalive: true,
-    }).catch(() => {});
-  };
+/** Valeur d'URL AC : tag non remplacé (%PHONE%…) → vide. */
+function urlParam(searchParams, key) {
+  const v = (searchParams.get(key) || "").trim();
+  return /%[^%\s]+%/.test(v) ? "" : v.slice(0, 80);
+}
+
+/** Bouton qui ouvre le quiz (sur la page même, plein écran). */
+function QuizButton({ label, onOpen, className = "" }) {
   return (
-    <a
-      href={href}
-      onClick={onClick}
+    <button
+      type="button"
+      onClick={onOpen}
       className={`group inline-flex items-center justify-center gap-2 rounded-full px-7 py-4 font-display font-bold text-[15px] md:text-[16px] tracking-tight shadow-[0_12px_30px_rgba(209,162,86,0.35)] transition hover:-translate-y-0.5 ${className}`}
       style={{ background: JV.or, color: JV.nuit }}
     >
       {label}
       <span className="transition group-hover:translate-x-1">→</span>
-    </a>
+    </button>
   );
 }
 
-export default function VipJanvier() {
+/** LP liste VIP + tirage. `variant` : quiz du segment (chaudes par défaut). */
+export default function VipJanvier({ variant = "chaudes" }) {
   const [searchParams] = useSearchParams();
   const mounted = useMounted();
   const email = mounted ? waitlistEmailFromSearch(searchParams) : "";
   const prenom = mounted ? waitlistPrenomFromSearch(searchParams) : "";
   const phase = mounted ? janvSalesPhase() : "avant";
+  const [quizOpen, setQuizOpen] = useState(false);
+  const lead = {
+    email,
+    prenom,
+    phone: mounted ? urlParam(searchParams, "phone") : "",
+    airtableRecordID: mounted ? urlParam(searchParams, "airtableRecordID") : "",
+  };
+  const openQuiz = () => {
+    captureEvent("janv_vip_quiz_click", { variant });
+    setQuizOpen(true);
+  };
 
   return (
     <>
       <SEO
         title="Liste VIP · Mon cadeau de Noël"
         description="Rejoins la liste VIP YoGyFace : tirage au sort de Noël et vente privée du 28 décembre."
-        path="/vip-janvier"
+        path={variant === "chaudes" ? "/vip-janvier" : `/vip-janvier-${variant}`}
         noindex
       />
 
@@ -140,9 +135,9 @@ export default function VipJanvier() {
               routine pour leur visage.
             </p>
             <div className="mt-8 flex flex-col items-center md:items-start gap-3">
-              <QuizButton email={email} prenom={prenom} label="Je fais mon quiz et j'entre dans le tirage" />
+              <QuizButton onOpen={openQuiz} label="Je fais mon quiz et j'entre dans le tirage" />
               <p className="text-white/55 text-[12.5px]">
-                Gratuit · 2 minutes · sans obligation d'achat
+                Gratuit · 3 minutes · sans obligation d'achat
               </p>
             </div>
           </div>
@@ -266,7 +261,7 @@ export default function VipJanvier() {
           </div>
         )}
         <div className="mt-9 flex justify-center">
-          <QuizButton email={email} prenom={prenom} label="Je fais mon quiz" />
+          <QuizButton onOpen={openQuiz} label="Je fais mon quiz" />
         </div>
         <p className="mt-5 text-gris/70 text-[12px] max-w-[520px] mx-auto">
           Tirage au sort gratuit et sans obligation d'achat, parmi les inscrites de la liste VIP.
@@ -275,6 +270,7 @@ export default function VipJanvier() {
       </section>
 
       <FunnelFooter />
+      {quizOpen && <JanvierQuiz variant={variant} lead={lead} onClose={() => setQuizOpen(false)} />}
     </>
   );
 }

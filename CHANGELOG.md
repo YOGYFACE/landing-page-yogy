@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-21
+
+### 🗑 Removed
+
+- Page `/vip-janvier-1clic` (segment « vidéo déjà reçue » abandonné par Marin le 21/12).
+
+### ✨ Added
+
+- **Quiz du tirage sur la LP** : `/vip-janvier` (chaudes, 13 questions + photo) et `/vip-janvier-froides` (froides v2 : 16 questions dont un test miroir, et 15 écrans d'enseignement : infos, étude Northwestern, citations de Laury, 6 vrai/faux avec explication, score, chargements) ouvrent un quiz plein écran, une question par écran, photo de face facultative, contact pré-rempli depuis `?email=&prenom=&phone=&airtableRecordID=`.
+- **`POST /api/janvier/quiz`** : une ligne par envoi dans la table Airtable « Launch Xmas 2026-2027 » (`tblftMaDiTdctQhMl`, env `AIRTABLE_LAUNCH_TABLE_ID`), liée à la ligne Inscriptions de l'adresse (celle de `airtableRecordID` si l'email correspond, sinon la plus récente, sinon nouvelle ligne `formName=quiz-janv27`). Zone, problème, préoccupation, score vrai ou faux, réponses lisibles, JSON, photo en pièce jointe. Tag AC `[janv27] VIP via quiz`.
+
 ## 2026-12-20
 
 ### ✨ Added
