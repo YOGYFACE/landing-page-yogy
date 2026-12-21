@@ -4,6 +4,7 @@
 
 ### 🔧 Changed
 
+- Quiz chaudes et froides : chaque option des questions zone et problème affiche son schéma (28 illustrations kie.ai validées par Marin, `public/quiz-janvier/schemas/`), en grille de 2.
 - Quiz chaudes et froides : mêmes questions zone + problème, avec seulement les problématiques « utilisées » de Marin (6 zones, 22 problèmes ; retirés : rides verticales du front, bourrelet au-dessus des sourcils, plis verticaux de la joue, relâchement du visage global, et l'ancienne liste propre aux chaudes).
 
 ### 🗑 Removed

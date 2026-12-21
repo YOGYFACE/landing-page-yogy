@@ -156,3 +156,14 @@ test('zones et problématiques identiques dans les deux quiz, codes utilisés se
   assert.equal(all.length, 22)
   for (const gone of ['Rides verticales du front', 'Bourrelet au-dessus des sourcils', 'Plis verticaux de la joue', 'Relâchement du visage global']) assert.ok(!all.includes(gone), gone)
 })
+
+test('chaque zone et chaque problème a son schéma, et le fichier existe', async () => {
+  const { SCHEMAS, ZONES, PROBLEMES } = await import('./janvier-quiz.js')
+  const { existsSync } = await import('node:fs')
+  const labels = [...ZONES, ...Object.values(PROBLEMES).flat().map(([l]) => l)]
+  assert.equal(labels.length, 28)
+  for (const l of labels) {
+    assert.ok(SCHEMAS[l], `schéma manquant : ${l}`)
+    assert.ok(existsSync(new URL(`../../public${SCHEMAS[l]}`, import.meta.url)), `fichier manquant : ${SCHEMAS[l]}`)
+  }
+})

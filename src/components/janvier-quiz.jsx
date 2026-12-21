@@ -62,6 +62,32 @@ function OptionButton({ label, selected, onClick, multi }) {
   );
 }
 
+/** Option illustrée d'un schéma (questions zone et problème). */
+function ImageOptionButton({ label, src, selected, onClick }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={selected}
+      className={`w-full flex flex-col overflow-hidden rounded-2xl text-left transition ${
+        selected
+          ? "bg-white text-[#3F0A1F] font-semibold ring-2 ring-[#E9C77B] shadow-[0_10px_24px_rgba(0,0,0,0.25)]"
+          : "bg-white/[0.07] text-white ring-1 ring-white/15 hover:bg-white/[0.12]"
+      }`}
+    >
+      <img src={src} alt="" loading="lazy" width="560" height="840" className="block w-full aspect-[2/3] object-cover bg-[#FFF8F4]" />
+      <span className="flex items-center gap-2 px-3 py-3 text-[14px] md:text-[15px] leading-snug">
+        <span
+          className={`grid place-items-center shrink-0 w-4 h-4 rounded-full ${selected ? "bg-[#5C1230]" : "ring-1 ring-white/40"}`}
+        >
+          {selected && <Check color="#fff" className="w-3 h-3" />}
+        </span>
+        {label}
+      </span>
+    </button>
+  );
+}
+
 /**
  * Quiz plein écran. `lead` : email, prenom, phone, airtableRecordID de l'URL.
  * Envoi unique à la fin (réponses + photo + contact) vers /api/janvier/quiz.
@@ -260,9 +286,13 @@ export default function JanvierQuiz({ variant = "chaudes", lead = {}, onClose })
 
             {step.type === "single" && (
               <div className={`mt-7 ${step.columns === 2 ? "grid grid-cols-2 gap-2.5" : "space-y-2.5"}`}>
-                {options.map((o) => (
-                  <OptionButton key={o} label={o} selected={value === o} onClick={() => pickSingle(o)} />
-                ))}
+                {options.map((o) =>
+                  step.images?.[o] ? (
+                    <ImageOptionButton key={o} label={o} src={step.images[o]} selected={value === o} onClick={() => pickSingle(o)} />
+                  ) : (
+                    <OptionButton key={o} label={o} selected={value === o} onClick={() => pickSingle(o)} />
+                  ),
+                )}
               </div>
             )}
 

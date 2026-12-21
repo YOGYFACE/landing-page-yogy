@@ -61,6 +61,41 @@ function tonZone(z) {
 export const ZONES = ZONES_FROIDES
 export const PROBLEMES = PROBLEMES_FROIDES
 
+/** Schéma (kie.ai, validé par Marin le 21/12) affiché sur chaque option zone / problème. */
+const SCHEMA_DIR = '/quiz-janvier/schemas/'
+export const SCHEMAS = Object.fromEntries(
+  Object.entries({
+    'Mon front': 'zone-front',
+    'Mon regard': 'zone-regard',
+    'Ma bouche': 'zone-bouche',
+    'Mes joues': 'zone-joues',
+    'Mon ovale': 'zone-ovale',
+    'Mon cou': 'zone-cou',
+    'Rides horizontales du front': 'rides-front',
+    'Rides au-dessus du sourcil': 'rides-dessus-sourcil',
+    'Ride du lion': 'ride-lion',
+    "Pattes d'oie": 'pattes-oie',
+    'Paupières tombantes': 'paupieres-tombantes',
+    Cernes: 'cernes',
+    Poches: 'poches',
+    'Rides sous les yeux': 'rides-sous-yeux',
+    'Sillon nasogénien': 'sillons-nasogeniens',
+    "Rides d'amertume": 'rides-amertume',
+    'Rides du fumeur': 'rides-fumeur',
+    'Lèvres amincies': 'levres-affinent',
+    'Rides du menton': 'rides-menton',
+    'Joues creuses': 'joues-creuses',
+    Bajoues: 'bajoues',
+    'Pommettes plates': 'pommettes-plates',
+    'Double menton': 'double-menton',
+    'Relâchement sous-mentonnier': 'sous-mentonnier',
+    'Rides du cou': 'rides-cou',
+    'Cordes platysmales': 'cordes-platysmales',
+    'Relâchement du cou': 'cou-relache',
+    'Rides du décolleté': 'rides-decollete',
+  }).map(([label, file]) => [label, `${SCHEMA_DIR}${file}.webp`]),
+)
+
 /** Questions zone + problème, identiques dans les deux quiz. */
 export const ZONE_STEP = {
   id: 'zone',
@@ -68,12 +103,15 @@ export const ZONE_STEP = {
   title: 'Quand tu te regardes dans le miroir, quelle zone te gêne le plus ?',
   options: ZONES_FROIDES,
   columns: 2,
+  images: SCHEMAS,
 }
 export const PROBLEME_STEP = {
   id: 'probleme',
   type: 'single',
   title: (a) => `Sur ${tonZone(a.zone)}, qu'est-ce qui te gêne le plus ?`,
   options: (a) => (PROBLEMES_FROIDES[a.zone] || []).map(([label]) => label),
+  columns: 2,
+  images: SCHEMAS,
 }
 
 /**
