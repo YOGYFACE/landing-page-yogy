@@ -2,6 +2,10 @@
 
 ## 2026-12-21
 
+### ✨ Added
+
+- Suivi des visites des LP du quiz : une visite de `/quizz-de-noel-c` ou `/quizz-de-noel-f` avec `?airtableRecordID=rec…` ajoute une ligne « JJ/MM/AAAA HH:mm · page » (heure de Paris) au champ `visitedXmasQuizzPage` de la fiche Inscriptions (`POST /api/janvier/visit`, anti-doublon 10 min, 100 lignes max).
+
 ### 🔧 Changed
 
 - LP du quiz de Noël renommées (Marin) : `/vip-janvier` → `/quizz-de-noel-c` (chaudes), `/vip-janvier-froides` → `/quizz-de-noel-f` (froides). Les anciennes URL redirigent (301) en gardant les paramètres.

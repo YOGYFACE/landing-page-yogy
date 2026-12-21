@@ -37,7 +37,7 @@ import { handleReplayYoutube } from './lib/replay-youtube.js'
 import { findStudioWebinarId, studioWebinarName } from './lib/atelier-webinar.js'
 import { pushAtelierAc } from './lib/ac-atelier.js'
 import { pushJanvierVip } from './lib/ac-janvier.js'
-import { logQuiz, parseQuizBody, saveQuiz } from './lib/janvier-quiz-server.js'
+import { logQuiz, parseQuizBody, parseVisitBody, saveQuiz, trackVisit } from './lib/janvier-quiz-server.js'
 import { maskEmail, opsEvent, opsSnapshot, opsSubscribe } from './lib/ops-log.js'
 import { opsPageHtml } from './lib/ops-page.js'
 import {
@@ -101,6 +101,19 @@ app.post('/api/janvier/quiz', express.json({ limit: '7mb' }), async (req, res) =
 
 // Limite la taille du body pour éviter les abus
 app.use(express.json({ limit: '32kb' }))
+
+// Visite d'une LP du quiz depuis un email (?airtableRecordID=rec…) → ligne horodatée
+// dans Inscriptions.visitedXmasQuizzPage. Réponse immédiate, écriture en arrière-plan.
+app.post('/api/janvier/visit', (req, res) => {
+  const v = parseVisitBody(req.body || {})
+  res.status(204).end()
+  if (!v.ok) return
+  trackVisit(v, {
+    pat: process.env.AIRTABLE_PAT,
+    baseId: process.env.AIRTABLE_ATELIER_BASE_ID || 'appSz9eVZWu6PoA2A',
+    tableId: process.env.AIRTABLE_ATELIER_TABLE_ID || 'tblgeGEVgkZnDxwfR',
+  }).catch((e) => console.error('visite quiz janvier:', v.recordId, e.message || e))
+})
 
 // Empêche l'indexation du domaine technique Railway (évite le contenu dupliqué
 // avec yogyface.fr). Dès que le domaine final servira l'app, l'en-tête ne

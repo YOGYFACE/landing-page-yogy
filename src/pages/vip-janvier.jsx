@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import JanvierQuiz from "../components/janvier-quiz";
 import SEO from "../components/SEO";
@@ -86,6 +86,19 @@ export default function VipJanvier({ variant = "chaudes" }) {
     phone: mounted ? urlParam(searchParams, "phone") : "",
     airtableRecordID: mounted ? urlParam(searchParams, "airtableRecordID") : "",
   };
+  // Suivi des visites depuis les emails → Airtable (Inscriptions.visitedXmasQuizzPage).
+  const recordId = lead.airtableRecordID;
+  useEffect(() => {
+    if (!/^rec[A-Za-z0-9]{14}$/.test(recordId || "")) return;
+    const page = variant === "chaudes" ? "quizz-de-noel-c" : "quizz-de-noel-f";
+    fetch("/api/janvier/visit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ recordId, page }),
+      keepalive: true,
+    }).catch(() => {});
+  }, [recordId, variant]);
+
   const openQuiz = () => {
     captureEvent("janv_vip_quiz_click", { variant });
     setQuizOpen(true);

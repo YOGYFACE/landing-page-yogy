@@ -167,3 +167,25 @@ test('chaque zone et chaque problème a son schéma, et le fichier existe', asyn
     assert.ok(existsSync(new URL(`../../public${SCHEMAS[l]}`, import.meta.url)), `fichier manquant : ${SCHEMAS[l]}`)
   }
 })
+
+test('suivi des visites : validation, ligne horodatée Paris, anti-doublon 10 min, PATCH Airtable', async () => {
+  const { parseVisitBody, appendVisit, trackVisit } = await import('../../lib/janvier-quiz-server.js')
+  assert.equal(parseVisitBody({ recordId: '%AIRTABLERECORDID%', page: 'quizz-de-noel-c' }).ok, false)
+  assert.equal(parseVisitBody({ recordId: 'recczKVfjRngoVeBr', page: 'autre' }).ok, false)
+  assert.deepEqual(parseVisitBody({ recordId: 'recczKVfjRngoVeBr', page: 'quizz-de-noel-f' }), { ok: true, recordId: 'recczKVfjRngoVeBr', page: 'quizz-de-noel-f' })
+  const t = new Date('2026-12-21T17:45:00Z')
+  const one = appendVisit('', 'quizz-de-noel-c', t)
+  assert.equal(one, '21/12/2026 18:45 · quizz-de-noel-c')
+  assert.equal(appendVisit(one, 'quizz-de-noel-c', new Date('2026-12-21T17:50:00Z')), null)
+  assert.equal(appendVisit(one, 'quizz-de-noel-f', new Date('2026-12-21T17:50:00Z')).split('\n').length, 2)
+  assert.equal(appendVisit(one, 'quizz-de-noel-c', new Date('2026-12-21T18:00:00Z')).split('\n').length, 2)
+  const calls = []
+  const fetch = async (url, init = {}) => {
+    calls.push({ url, init })
+    return { ok: true, json: async () => (init.method === 'PATCH' ? {} : { id: 'recczKVfjRngoVeBr', fields: { visitedXmasQuizzPage: one } }) }
+  }
+  await trackVisit({ recordId: 'recczKVfjRngoVeBr', page: 'quizz-de-noel-f' }, { fetch, pat: 'x', baseId: 'appX', tableId: 'tblY', now: new Date('2026-12-22T09:00:00Z') })
+  assert.equal(calls.length, 2)
+  assert.equal(calls[1].init.method, 'PATCH')
+  assert.equal(JSON.parse(calls[1].init.body).fields.visitedXmasQuizzPage, `${one}\n22/12/2026 10:00 · quizz-de-noel-f`)
+})
