@@ -8,6 +8,7 @@
 
 ### 🔧 Changed
 
+- /studio-janvier : le paiement en plusieurs fois est sélectionné par défaut sur les deux formules (Marin).
 - /studio-janvier : plus aucune mention de l'upsell lives avant l'achat (Marin) : retrait de la note de la formule 199 €, du bloc « Lives en option… en 1 clic » et de la ligne « ajouter des lives plus tard ». L'upsell /studio-janvier-lives après paiement ne change pas.
 
 ### 🐛 Fixed

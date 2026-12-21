@@ -120,7 +120,7 @@ const FAQ = [
 function FormuleCard({ id, open, onBuy, busy }) {
   const f = FORMULES[id];
   const dark = id === "complet";
-  const [multi, setMulti] = useState(false);
+  const [multi, setMulti] = useState(true);
   const plan = multi ? f.plans.multi : f.plans.once;
   const ink = dark ? "text-white" : "";
   return (
