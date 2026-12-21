@@ -1,7 +1,6 @@
 /**
  * Launch de janvier 2027 (Noël → Nouvel An). Pages non listées :
  *   /vip-janvier          liste d'attente vente privée + tirage au sort → quiz Custom One
- *   /vip-janvier-1clic    même liste, en 1 clic (leads qui ont déjà reçu leur lecture visage)
  *   /studio-janvier       vente STUDIO 28 déc 9h → 5 jan 23h59 (Paris)
  *   /studio-janvier-lives upsell lives 1 clic après la formule 199 €
  *

@@ -138,9 +138,7 @@ const NOINDEX_PATHS = [
   '/confirmation-achat-bienvenue',
   // Launch janvier 2027
   '/vip-janvier',
-  '/vip-janvier-1clic',
   '/vip-janvier-froides',
-  '/vip-janvier-video',
   '/studio-janvier',
   '/studio-janvier-lives',
 ]

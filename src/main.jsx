@@ -40,7 +40,6 @@ export const routes = [
       // Launch janvier 2027 : noindex, hors sitemap, hors nav.
       { path: 'vip-janvier', lazy: page(() => import('./pages/vip-janvier')) },
       { path: 'vip-janvier-froides', lazy: page(() => import('./pages/vip-janvier-froides')) },
-      { path: 'vip-janvier-1clic', lazy: page(() => import('./pages/vip-janvier-1clic')) },
       { path: 'studio-janvier', lazy: page(() => import('./pages/studio-janvier')) },
       { path: 'studio-janvier-lives', lazy: page(() => import('./pages/studio-janvier-lives')) },
       // Tunnel acquisition (ex-Systeme.io) : noindex, hors sitemap, hors nav.

@@ -2,6 +2,10 @@
 
 ## 2026-12-21
 
+### 🗑 Removed
+
+- Page `/vip-janvier-1clic` (segment « vidéo déjà reçue » abandonné par Marin le 21/12).
+
 ### ✨ Added
 
 - **Quiz du tirage sur la LP** : `/vip-janvier` (chaudes, 13 questions + photo) et `/vip-janvier-froides` (froides v2 : 16 questions dont un test miroir, et 15 écrans d'enseignement : infos, étude Northwestern, citations de Laury, 6 vrai/faux avec explication, score, chargements) ouvrent un quiz plein écran, une question par écran, photo de face facultative, contact pré-rempli depuis `?email=&prenom=&phone=&airtableRecordID=`.
