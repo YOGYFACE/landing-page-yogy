@@ -12,8 +12,8 @@ import {
 import { QUIZ_FIELDS as F, parseQuizBody, quizAirtableFields, saveQuiz } from '../../lib/janvier-quiz-server.js'
 
 const FULL = {
-  zone: 'Regard',
-  probleme: 'Cernes ou poches',
+  zone: 'Mon regard',
+  probleme: 'Cernes',
   age: '45-54 ans',
   peau_epaisseur: 'Normale',
   temps: '10 minutes',
@@ -41,10 +41,10 @@ test('choix exclusif « Aucune »', () => {
 
 test('problèmes dépendants de la zone, préoccupation Airtable', () => {
   const step = QUIZ_CHAUDES[1]
-  assert.equal(stepAnswered(step, 'Bajoues', { zone: 'Regard' }), false)
-  assert.equal(stepAnswered(step, 'Pattes d\'oie', { zone: 'Regard' }), true)
-  assert.equal(preoccupationFor('Regard', 'Cernes ou poches'), 'Regard fatigué / cernes')
-  assert.equal(preoccupationFor('Cou', 'Rides du cou'), 'Double menton')
+  assert.equal(stepAnswered(step, 'Bajoues', { zone: 'Mon regard' }), false)
+  assert.equal(stepAnswered(step, 'Pattes d\'oie', { zone: 'Mon regard' }), true)
+  assert.equal(preoccupationFor('Mon regard', 'Cernes'), 'Regard fatigué / cernes')
+  assert.equal(preoccupationFor('Mon cou', 'Rides du cou'), 'Double menton')
 })
 
 test('sanitize : garde les choix connus, signale les manquants', () => {
@@ -122,7 +122,7 @@ test('froides v2 : 33 écrans dont 16 questions, 6 vrai/faux, enseignement', asy
   assert.deepEqual(QUIZ_FROIDES.filter(isQuestion).slice(0, 4).map((s) => s.id), ['age', 'zone', 'probleme', 'depuis'])
   const pb = QUIZ_FROIDES.find((s) => s.id === 'probleme')
   assert.equal(resolve(pb.title, { zone: 'Mes joues' }), "Sur tes joues, qu'est-ce qui te gêne le plus ?")
-  assert.equal(preoccupationFor('Mon front', 'Bourrelet au-dessus des sourcils', PROBLEMES_FROIDES), 'Paupières tombantes')
+  assert.equal(preoccupationFor('Mon front', 'Rides au-dessus du sourcil', PROBLEMES_FROIDES), "Rides d'expression")
   const e7 = QUIZ_FROIDES.find((s) => s.id === 'e7')
   assert.match(resolve(e7.body, { resultat: "Je n'ai encore rien commencé" }), /Tant mieux/)
   const e10 = QUIZ_FROIDES.find((s) => s.id === 'e10')
@@ -145,4 +145,14 @@ test('froides v2 : vrai/faux requis, score envoyé, test miroir', async () => {
   assert.equal(f[F.score], 5)
   assert.match(f[F.reponses], /Score vrai ou faux\n→ 5\/6/)
   assert.match(f[F.reponses], /pénètre en profondeur pour repulper ma peau\. »\n→ Vrai ✗ \(c'est faux\)/)
+})
+
+test('zones et problématiques identiques dans les deux quiz, codes utilisés seulement', async () => {
+  const { QUIZ_CHAUDES, QUIZ_FROIDES, PROBLEMES_FROIDES } = await import('./janvier-quiz.js')
+  const pick = (q, id) => q.find((s) => s.id === id)
+  assert.equal(pick(QUIZ_CHAUDES, 'zone'), pick(QUIZ_FROIDES, 'zone'))
+  assert.equal(pick(QUIZ_CHAUDES, 'probleme'), pick(QUIZ_FROIDES, 'probleme'))
+  const all = Object.values(PROBLEMES_FROIDES).flat().map(([l]) => l)
+  assert.equal(all.length, 22)
+  for (const gone of ['Rides verticales du front', 'Bourrelet au-dessus des sourcils', 'Plis verticaux de la joue', 'Relâchement du visage global']) assert.ok(!all.includes(gone), gone)
 })

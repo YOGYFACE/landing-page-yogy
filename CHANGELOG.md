@@ -2,6 +2,10 @@
 
 ## 2026-12-21
 
+### 🔧 Changed
+
+- Quiz chaudes et froides : mêmes questions zone + problème, avec seulement les problématiques « utilisées » de Marin (6 zones, 22 problèmes ; retirés : rides verticales du front, bourrelet au-dessus des sourcils, plis verticaux de la joue, relâchement du visage global, et l'ancienne liste propre aux chaudes).
+
 ### 🗑 Removed
 
 - Page `/vip-janvier-1clic` (segment « vidéo déjà reçue » abandonné par Marin le 21/12).

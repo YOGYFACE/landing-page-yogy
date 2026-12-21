@@ -7,48 +7,73 @@
  * Sans dépendance React : importé par le serveur (validation) et les tests.
  */
 
-export const ZONES = [
-  'Front',
-  'Regard',
-  'Joues et pommettes',
-  'Bouche et lèvres',
-  'Ovale et mâchoire',
-  'Cou',
-]
+/**
+ * Zones et problématiques, communes aux deux quiz (Marin, 21/12 16h41) :
+ * seulement les codes « UTILISÉE » de sa liste (Z01-Z07 sans le nez, PB01-PB28
+ * sans PB03, PB04, PB19, PB23, PB24). Valeur 2 = Préoccupation1 d'Airtable.
+ */
+export const ZONES_FROIDES = ['Mon front', 'Mon regard', 'Ma bouche', 'Mes joues', 'Mon ovale', 'Mon cou']
 
-/** Problèmes par zone → valeur Préoccupation1 d'Airtable (champs ZONE_* des emails). */
-export const PROBLEMES = {
-  Front: [
-    ['Rides horizontales', "Rides d'expression"],
-    ['Ride du lion entre les sourcils', "Rides d'expression"],
-    ['Front crispé, tendu', "Rides d'expression"],
+export const PROBLEMES_FROIDES = {
+  'Mon front': [
+    ['Rides horizontales du front', "Rides d'expression"],
+    ['Rides au-dessus du sourcil', "Rides d'expression"],
   ],
-  Regard: [
-    ['Paupières tombantes', 'Paupières tombantes'],
-    ['Cernes ou poches', 'Regard fatigué / cernes'],
+  'Mon regard': [
+    ['Ride du lion', "Rides d'expression"],
     ["Pattes d'oie", "Rides d'expression"],
-    ['Regard fatigué', 'Regard fatigué / cernes'],
+    ['Paupières tombantes', 'Paupières tombantes'],
+    ['Cernes', 'Regard fatigué / cernes'],
+    ['Poches', 'Regard fatigué / cernes'],
+    ['Rides sous les yeux', "Rides d'expression"],
   ],
-  'Joues et pommettes': [
-    ['Sillons nasogéniens', 'Sillons nasogéniens'],
-    ['Joues qui se creusent ou descendent', "Relâchement de l'ovale"],
-    ["Teint terne, manque d'éclat", 'Regard fatigué / cernes'],
+  'Ma bouche': [
+    ['Sillon nasogénien', 'Sillons nasogéniens'],
+    ["Rides d'amertume", 'Sillons nasogéniens'],
+    ['Rides du fumeur', "Rides d'expression"],
+    ['Lèvres amincies', "Lèvres qui s'affinent"],
+    ['Rides du menton', "Rides d'expression"],
   ],
-  'Bouche et lèvres': [
-    ['Ridules autour de la bouche', "Rides d'expression"],
-    ["Lèvres qui s'affinent", "Lèvres qui s'affinent"],
-    ['Coins de la bouche qui tombent', 'Sillons nasogéniens'],
-  ],
-  'Ovale et mâchoire': [
+  'Mes joues': [
+    ['Joues creuses', "Relâchement de l'ovale"],
     ['Bajoues', "Relâchement de l'ovale"],
-    ['Ovale qui se relâche', "Relâchement de l'ovale"],
-    ['Mâchoire crispée', "Rides d'expression"],
+    ['Pommettes plates', "Relâchement de l'ovale"],
   ],
-  Cou: [
+  'Mon ovale': [
     ['Double menton', 'Double menton'],
-    ['Cou qui se relâche', 'Double menton'],
-    ['Rides du cou', 'Double menton'],
+    ['Relâchement sous-mentonnier', 'Double menton'],
   ],
+  'Mon cou': [
+    ['Rides du cou', 'Double menton'],
+    ['Cordes platysmales', 'Double menton'],
+    ['Relâchement du cou', 'Double menton'],
+    ['Rides du décolleté', 'Double menton'],
+  ],
+}
+
+/** « Mon front » → « ton front » (titre de la sous-question). */
+function tonZone(z) {
+  const m = String(z || '').match(/^(Mon|Ma|Mes) (.+)$/)
+  if (!m) return 'cette zone'
+  return `${{ Mon: 'ton', Ma: 'ta', Mes: 'tes' }[m[1]]} ${m[2]}`
+}
+
+export const ZONES = ZONES_FROIDES
+export const PROBLEMES = PROBLEMES_FROIDES
+
+/** Questions zone + problème, identiques dans les deux quiz. */
+export const ZONE_STEP = {
+  id: 'zone',
+  type: 'single',
+  title: 'Quand tu te regardes dans le miroir, quelle zone te gêne le plus ?',
+  options: ZONES_FROIDES,
+  columns: 2,
+}
+export const PROBLEME_STEP = {
+  id: 'probleme',
+  type: 'single',
+  title: (a) => `Sur ${tonZone(a.zone)}, qu'est-ce qui te gêne le plus ?`,
+  options: (a) => (PROBLEMES_FROIDES[a.zone] || []).map(([label]) => label),
 }
 
 /**
@@ -57,13 +82,8 @@ export const PROBLEMES = {
  * décoche les autres (« Aucune »). `options` peut être une fonction des réponses.
  */
 export const QUIZ_CHAUDES = [
-  { id: 'zone', type: 'single', title: 'Quelle zone veux-tu travailler en priorité ?', options: ZONES },
-  {
-    id: 'probleme',
-    type: 'single',
-    title: "Qu'est-ce qui te gêne le plus sur cette zone ?",
-    options: (a) => (PROBLEMES[a.zone] || []).map(([label]) => label),
-  },
+  ZONE_STEP,
+  PROBLEME_STEP,
   {
     id: 'age',
     type: 'single',
@@ -184,56 +204,6 @@ export const QUIZ_CHAUDES = [
  * faux, explication après le clic), score, loader (avance tout seul).
  * Texte riche : **gras**, retour à la ligne = \n.
  */
-export const ZONES_FROIDES = ['Mon front', 'Mon regard', 'Ma bouche', 'Mes joues', 'Mon ovale', 'Mon cou']
-
-export const PROBLEMES_FROIDES = {
-  'Mon front': [
-    ['Rides horizontales du front', "Rides d'expression"],
-    ['Rides au-dessus du sourcil', "Rides d'expression"],
-    ['Rides verticales du front', "Rides d'expression"],
-    ['Bourrelet au-dessus des sourcils', 'Paupières tombantes'],
-  ],
-  'Mon regard': [
-    ['Ride du lion', "Rides d'expression"],
-    ["Pattes d'oie", "Rides d'expression"],
-    ['Paupières tombantes', 'Paupières tombantes'],
-    ['Cernes', 'Regard fatigué / cernes'],
-    ['Poches', 'Regard fatigué / cernes'],
-    ['Rides sous les yeux', "Rides d'expression"],
-  ],
-  'Ma bouche': [
-    ['Sillon nasogénien', 'Sillons nasogéniens'],
-    ["Rides d'amertume", 'Sillons nasogéniens'],
-    ['Rides du fumeur', "Rides d'expression"],
-    ['Lèvres amincies', "Lèvres qui s'affinent"],
-    ['Rides du menton', "Rides d'expression"],
-  ],
-  'Mes joues': [
-    ['Joues creuses', "Relâchement de l'ovale"],
-    ['Bajoues', "Relâchement de l'ovale"],
-    ['Pommettes plates', "Relâchement de l'ovale"],
-    ['Plis verticaux de la joue', "Rides d'expression"],
-  ],
-  'Mon ovale': [
-    ['Double menton', 'Double menton'],
-    ['Relâchement sous-mentonnier', 'Double menton'],
-    ['Relâchement du visage global', "Relâchement de l'ovale"],
-  ],
-  'Mon cou': [
-    ['Rides du cou', 'Double menton'],
-    ['Cordes platysmales', 'Double menton'],
-    ['Relâchement du cou', 'Double menton'],
-    ['Rides du décolleté', 'Double menton'],
-  ],
-}
-
-/** « Mon front » → « ton front » (titre de la sous-question). */
-function tonZone(z) {
-  const m = String(z || '').match(/^(Mon|Ma|Mes) (.+)$/)
-  if (!m) return 'cette zone'
-  return `${{ Mon: 'ton', Ma: 'ta', Mes: 'tes' }[m[1]]} ${m[2]}`
-}
-
 const byId = (id) => QUIZ_CHAUDES.find((s) => s.id === id)
 
 const BA = (n) => `/ba-${String(n).padStart(2, '0')}.webp`
@@ -296,19 +266,8 @@ export const QUIZ_FROIDES = [
     title: 'Pour commencer, tu as quel âge ?',
     options: ['Moins de 35 ans', '35 à 44 ans', '45 à 54 ans', '55 ans et plus'],
   },
-  {
-    id: 'zone',
-    type: 'single',
-    title: 'Quand tu te regardes dans le miroir, quelle zone te gêne le plus ?',
-    options: ZONES_FROIDES,
-    columns: 2,
-  },
-  {
-    id: 'probleme',
-    type: 'single',
-    title: (a) => `Sur ${tonZone(a.zone)}, qu'est-ce qui te gêne le plus ?`,
-    options: (a) => (PROBLEMES_FROIDES[a.zone] || []).map(([label]) => label),
-  },
+  ZONE_STEP,
+  PROBLEME_STEP,
   {
     id: 'depuis',
     type: 'single',
