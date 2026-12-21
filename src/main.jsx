@@ -38,8 +38,8 @@ export const routes = [
       { path: 'vente-6x', lazy: page(() => import('./pages/vente-6x')) },
       { path: 'vente-upsell', lazy: page(() => import('./pages/vente-upsell')) },
       // Launch janvier 2027 : noindex, hors sitemap, hors nav.
-      { path: 'vip-janvier', lazy: page(() => import('./pages/vip-janvier')) },
-      { path: 'vip-janvier-froides', lazy: page(() => import('./pages/vip-janvier-froides')) },
+      { path: 'quizz-de-noel-c', lazy: page(() => import('./pages/vip-janvier')) },
+      { path: 'quizz-de-noel-f', lazy: page(() => import('./pages/vip-janvier-froides')) },
       { path: 'studio-janvier', lazy: page(() => import('./pages/studio-janvier')) },
       { path: 'studio-janvier-lives', lazy: page(() => import('./pages/studio-janvier-lives')) },
       // Tunnel acquisition (ex-Systeme.io) : noindex, hors sitemap, hors nav.

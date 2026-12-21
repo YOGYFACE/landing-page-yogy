@@ -96,7 +96,7 @@ export default function VipJanvier({ variant = "chaudes" }) {
       <SEO
         title="Liste VIP · Mon cadeau de Noël"
         description="Rejoins la liste VIP YoGyFace : tirage au sort de Noël et vente privée du 28 décembre."
-        path={variant === "chaudes" ? "/vip-janvier" : `/vip-janvier-${variant}`}
+        path={variant === "chaudes" ? "/quizz-de-noel-c" : "/quizz-de-noel-f"}
         noindex
       />
 
