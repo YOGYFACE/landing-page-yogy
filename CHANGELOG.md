@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-20
+
+### ✨ Added
+
+- **Launch janvier 2027** (pages non listées, noindex) : `/vip-janvier` (liste VIP + tirage au sort du 27 déc → quiz Custom One, lien en `VITE_JANV_QUIZ_URL`), `/vip-janvier-1clic` (liste VIP en 1 clic, sans quiz), `/studio-janvier` (vente 28 déc 9h → 5 jan 23h59 : 299 € en 1× ou 6×, 199 € en 1× ou 5×), `/studio-janvier-lives` (packs de lives 3/6/12 en 1 clic après la formule 199 €). `?apercu=1` montre la page ouverte avant le 28.
+- **`POST /api/janvier/vip`** : contact ActiveCampaign + tags `[janv27] liste VIP` et `[janv27] VIP via quiz` / `[janv27] VIP 1 clic` (créés s’ils manquent).
+- Checkout janvier refusé hors fenêtre, sauf `JANV_SALES_FORCE_OPEN=1` (recette). Metadata Stripe `formule`, `coaching_hours`, `garantie` ; upsell lives `product_kind=lives_pack`.
+
 ## 2026-12-19
 
 ### 🐛 Fixed

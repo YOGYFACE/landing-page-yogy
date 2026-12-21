@@ -2,6 +2,8 @@
  * Offres Stripe. Le serveur est la source de vérité pour les montants
  * (le client n'envoie jamais le prix). Upsell live = guide PDF 29 €.
  */
+import { JANV_PRICES, livesPack } from "./janvier-launch.js";
+
 export const VIP_ONCE_CENTS = 29900;
 export const VIP_3X_CENTS = 9999;
 export const VIP_6X_CENTS = 4999;
@@ -23,6 +25,11 @@ const PRODUCT_IMAGE = "https://www.yogyface.fr/logo-yogyface-dark.png";
 
 const VIP_DESCRIPTION =
   "Avant-première plateforme · 299 € au lieu de 999 € · 18h de coaching · 12 mois d’accompagnement · diagnostic + renouvellement";
+
+const JANV_COMPLET_DESCRIPTION =
+  "YoGyFace Studio + 12 lives · offre Nouvel An 299 € au lieu de 359 € · diagnostic, ordonnance, programme 12 semaines · garantie 6 mois";
+const JANV_SOLO_DESCRIPTION =
+  "YoGyFace Studio en autonomie · offre Nouvel An 199 € · diagnostic, ordonnance, programme 12 semaines, sans lives";
 
 const STUDIO_DESCRIPTION =
   "Programme YoGyFace Studio · 359,99 € · 12h de coaching · 6 mois d’accompagnement · diagnostic";
@@ -131,7 +138,93 @@ export const PLANS = {
       },
     },
   },
+  // Launch janvier 2027 (/studio-janvier). offer=studio pour l'app ;
+  // `formule` + `coachingHours` disent si les 12 lives sont inclus.
+  "janv-complet-once": {
+    offer: "studio",
+    campaign: "janv27",
+    formule: "complet",
+    coachingHours: 12,
+    mode: "payment",
+    priceData: {
+      currency: "eur",
+      unit_amount: JANV_PRICES.complet.onceCents,
+      product_data: {
+        name: "YoGyFace Studio + 12 lives",
+        description: JANV_COMPLET_DESCRIPTION,
+        images: [PRODUCT_IMAGE],
+      },
+    },
+  },
+  "janv-complet-6x": {
+    offer: "studio",
+    campaign: "janv27",
+    formule: "complet",
+    coachingHours: 12,
+    mode: "subscription",
+    months: JANV_PRICES.complet.months,
+    priceData: {
+      currency: "eur",
+      unit_amount: JANV_PRICES.complet.monthlyCents,
+      recurring: { interval: "month" },
+      product_data: {
+        name: "YoGyFace Studio + 12 lives (6 × 49,83 €)",
+        description: `${JANV_COMPLET_DESCRIPTION} · 6 mensualités`,
+        images: [PRODUCT_IMAGE],
+      },
+    },
+  },
+  "janv-solo-once": {
+    offer: "studio",
+    campaign: "janv27",
+    formule: "solo",
+    coachingHours: 0,
+    mode: "payment",
+    priceData: {
+      currency: "eur",
+      unit_amount: JANV_PRICES.solo.onceCents,
+      product_data: {
+        name: "YoGyFace Studio (autonomie)",
+        description: JANV_SOLO_DESCRIPTION,
+        images: [PRODUCT_IMAGE],
+      },
+    },
+  },
+  "janv-solo-5x": {
+    offer: "studio",
+    campaign: "janv27",
+    formule: "solo",
+    coachingHours: 0,
+    mode: "subscription",
+    months: JANV_PRICES.solo.months,
+    priceData: {
+      currency: "eur",
+      unit_amount: JANV_PRICES.solo.monthlyCents,
+      recurring: { interval: "month" },
+      product_data: {
+        name: "YoGyFace Studio, autonomie (5 × 39,80 €)",
+        description: `${JANV_SOLO_DESCRIPTION} · 5 mensualités`,
+        images: [PRODUCT_IMAGE],
+      },
+    },
+  },
 };
+
+export function isJanvPlan(plan) {
+  return PLANS[plan]?.campaign === "janv27";
+}
+
+/** Metadata de formule posée sur la session / le PI / l'abo (lue par l'app). */
+export function planFormuleMeta(plan) {
+  const spec = PLANS[plan];
+  if (!spec?.campaign) return {};
+  return {
+    campaign: spec.campaign,
+    formule: spec.formule,
+    coaching_hours: String(spec.coachingHours),
+    garantie: spec.formule === "complet" ? "oui" : "non",
+  };
+}
 
 /** Valeur Purchase Meta = montant du programme (1× ou N mensualités). */
 export function purchaseValue(plan) {
@@ -150,10 +243,25 @@ export function purchaseContentName(plan) {
 /** false = après checkout Studio, confirmation directe. true = /vente-upsell. */
 export const UPSELL_ENABLED = false;
 
-/** Studio (/vente, /vente-6x, /vente-10x) → guide. Pas VIP. */
+/** true = après la formule 199 € de janvier → /studio-janvier-lives (lives 1 clic). */
+export const JANV_LIVES_UPSELL_ENABLED = true;
+
+/** Studio (/vente, /vente-6x, /vente-10x) → guide. Janvier 199 € → lives. Pas VIP. */
 export function shouldShowUpsell(plan) {
-  return UPSELL_ENABLED && PLANS[plan]?.offer === "studio";
+  const spec = PLANS[plan];
+  if (spec?.campaign === "janv27") {
+    return JANV_LIVES_UPSELL_ENABLED && spec.formule === "solo";
+  }
+  return UPSELL_ENABLED && spec?.offer === "studio";
 }
+
+/** Page d'upsell après le checkout (chemin, sans origine). */
+export function upsellPathFor(plan) {
+  return isJanvPlan(plan) ? "/studio-janvier-lives" : "/vente-upsell";
+}
+
+/** Kind lu par l'app pour créditer des heures de live (1 live = 1 h). */
+export const LIVES_PACK_KIND = "lives_pack";
 
 /**
  * customer_creation n’est valide qu’en mode payment.
@@ -209,7 +317,25 @@ export const UPSELL_VARIANTS = {
   },
 };
 
-export function resolveUpsellOffer() {
+/** Upsell lives (janvier) : 3 packs au choix, montant fixé côté serveur. */
+export const LIVES_UPSELL = {
+  variant: "lives",
+  name: "Pack de lives coaching",
+  nameSub: "Je corrige ta technique en direct",
+};
+
+/** Plan janvier → lives ; sinon le guide. `packId` choisit le pack de lives. */
+export function resolveUpsellOffer(plan, packId) {
+  if (isJanvPlan(plan)) {
+    const pack = livesPack(packId) || livesPack("lives-12");
+    return {
+      ...LIVES_UPSELL,
+      packId: pack.id,
+      lives: pack.lives,
+      amountCents: pack.amountCents,
+      name: `${pack.lives} lives coaching YoGyFace`,
+    };
+  }
   return { ...UPSELL_VARIANTS.guide, variant: "guide" };
 }
 
@@ -218,9 +344,29 @@ export function upsellStripeMeta({
   parentSessionId,
   origEmail = "",
   extra = {},
+  plan = "",
+  packId = "",
 } = {}) {
-  const offer = resolveUpsellOffer();
+  const offer = resolveUpsellOffer(plan, packId);
   const em = String(origEmail || "").trim().toLowerCase();
+  if (offer.variant === "lives") {
+    return {
+      kind: "upsell",
+      campaign: "janv27",
+      product_id: offer.packId,
+      product_kind: LIVES_PACK_KIND,
+      product_label: offer.name,
+      lives: String(offer.lives),
+      coaching_hours: String(offer.lives),
+      qty: "1",
+      unit_amount_cents: String(offer.amountCents),
+      amount_cents: String(offer.amountCents),
+      upsell_variant: offer.variant,
+      parent_session: parentSessionId,
+      ...(em ? { orig_email: em, user_email: em } : {}),
+      ...extra,
+    };
+  }
   return {
     kind: "upsell",
     product_id: GUIDE_APPAREILS_KIND,
