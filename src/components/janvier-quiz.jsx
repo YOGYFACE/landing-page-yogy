@@ -4,6 +4,7 @@ import { isValidEmail } from "../lib/stripe-checkout";
 import {
   QUIZ_COPY,
   QUIZ_VARIANTS,
+  isQuestion,
   resolve,
   stepAnswered,
   toggleMulti,
@@ -11,6 +12,7 @@ import {
 } from "../lib/janvier-quiz";
 import { JANV_DRAW_WINNERS } from "../lib/janvier-launch";
 import { Check, JV, Kicker, Sparkle, StarField } from "./janvier-ui";
+import { InfoScreen, LoaderScreen, ScoreScreen, TrueFalseScreen, fr, primaryBtn } from "./janvier-quiz-screens";
 
 /** Photo → JPEG 1400 px max, base64 sans préfixe (~300 ko). */
 function compressPhoto(file) {
@@ -60,9 +62,6 @@ function OptionButton({ label, selected, onClick, multi }) {
   );
 }
 
-const primaryBtn =
-  "rounded-full px-7 py-4 font-display font-bold text-[16px] tracking-tight shadow-[0_12px_30px_rgba(209,162,86,0.3)] transition hover:-translate-y-0.5 disabled:opacity-40 disabled:hover:translate-y-0";
-
 /**
  * Quiz plein écran. `lead` : email, prenom, phone, airtableRecordID de l'URL.
  * Envoi unique à la fin (réponses + photo + contact) vers /api/janvier/quiz.
@@ -84,8 +83,12 @@ export default function JanvierQuiz({ variant = "chaudes", lead = {}, onClose })
 
   const visible = useMemo(() => visibleSteps(steps, answers), [steps, answers]);
   const step = visible[Math.min(index, visible.length - 1)];
-  const total = visible.length + 1; // + écran contact
-  const position = status === "quiz" ? index + 1 : total;
+  // Barre : tous les écrans (+ contact). « Question n sur N » : questions seules.
+  const screens = visible.length + 1;
+  const position = status === "quiz" ? index + 1 : screens;
+  const qTotal = visible.filter(isQuestion).length;
+  const qNumber = visible.slice(0, index + 1).filter(isQuestion).length;
+  const tfTotal = visible.filter((s) => s.type === "tf").length;
 
   useEffect(() => {
     captureEvent("janv_quiz_start", { variant });
@@ -103,12 +106,18 @@ export default function JanvierQuiz({ variant = "chaudes", lead = {}, onClose })
     captureEvent("janv_quiz_step", { variant, step: step?.id });
   };
 
+  // Retour : saute les écrans de chargement (ils repartiraient tout seuls).
+  const prevIndex = (from) => {
+    let i = from - 1;
+    while (i > 0 && visible[i]?.type === "loader") i -= 1;
+    return Math.max(0, i);
+  };
   const back = () => {
     clearTimeout(advanceTimer.current);
     if (status === "contact") {
       setStatus("quiz");
-      setIndex(visible.length - 1);
-    } else if (index > 0) setIndex(index - 1);
+      setIndex(prevIndex(visible.length));
+    } else if (index > 0) setIndex(prevIndex(index));
   };
 
   const setAnswer = (id, value) => {
@@ -213,24 +222,44 @@ export default function JanvierQuiz({ variant = "chaudes", lead = {}, onClose })
             <div className="mt-3 h-1.5 rounded-full bg-white/10 overflow-hidden">
               <div
                 className="h-full rounded-full transition-all duration-500"
-                style={{ width: `${Math.round((position / total) * 100)}%`, background: JV.or }}
+                style={{ width: `${Math.round((position / screens) * 100)}%`, background: JV.or }}
               />
             </div>
           )}
         </div>
 
-        {status === "quiz" && step && (
+        {status === "quiz" && step && !isQuestion(step) && (
+          <div className="flex-1 pt-8 md:pt-12" key={step.id}>
+            {step.type === "info" && <InfoScreen step={step} answers={answers} onNext={next} />}
+            {step.type === "tf" && (
+              <TrueFalseScreen
+                step={step}
+                total={tfTotal}
+                value={value}
+                onAnswer={(o) => {
+                  setAnswer(step.id, o);
+                  captureEvent("janv_quiz_vf", { variant, step: step.id, correct: o === step.correct });
+                }}
+                onNext={next}
+              />
+            )}
+            {step.type === "score" && <ScoreScreen step={step} answers={answers} steps={visible} onNext={next} />}
+            {step.type === "loader" && <LoaderScreen step={step} answers={answers} onDone={next} />}
+          </div>
+        )}
+
+        {status === "quiz" && step && isQuestion(step) && (
           <div className="flex-1 pt-8 md:pt-12" key={step.id}>
             <p className="text-[12px] font-semibold uppercase tracking-[0.16em]" style={{ color: JV.orClair }}>
-              Question {position} sur {total}
+              {step.eyebrow ? `${step.eyebrow} · ` : ""}Question {qNumber} sur {qTotal}
             </p>
             <h2 className="mt-3 font-display font-black tracking-tight text-[clamp(1.6rem,5.4vw,2.3rem)] leading-[1.05]">
-              {resolve(step.title, answers)}
+              {fr(resolve(step.title, answers))}
             </h2>
             {step.hint && <p className="mt-3 text-white/65 text-[15px] leading-relaxed">{step.hint}</p>}
 
             {step.type === "single" && (
-              <div className="mt-7 space-y-2.5">
+              <div className={`mt-7 ${step.columns === 2 ? "grid grid-cols-2 gap-2.5" : "space-y-2.5"}`}>
                 {options.map((o) => (
                   <OptionButton key={o} label={o} selected={value === o} onClick={() => pickSingle(o)} />
                 ))}
@@ -324,7 +353,7 @@ export default function JanvierQuiz({ variant = "chaudes", lead = {}, onClose })
               Dernière étape
             </p>
             <h2 className="mt-3 font-display font-black tracking-tight text-[clamp(1.6rem,5.4vw,2.3rem)] leading-[1.05]">
-              {QUIZ_COPY[variant]?.contactTitle}
+              {fr(QUIZ_COPY[variant]?.contactTitle)}
             </h2>
             <p className="mt-3 text-white/65 text-[15px]">Vérifie tes coordonnées, puis valide.</p>
             <div className="mt-7 space-y-3">
@@ -352,7 +381,7 @@ export default function JanvierQuiz({ variant = "chaudes", lead = {}, onClose })
               </p>
             )}
             <button type="submit" disabled={status === "sending"} className={`mt-8 w-full ${primaryBtn}`} style={{ background: JV.or, color: JV.nuit }}>
-              {status === "sending" ? "Envoi en cours…" : "J'envoie mes réponses ✨"}
+              {status === "sending" ? "Envoi en cours…" : QUIZ_COPY[variant]?.submit || "J'envoie mes réponses ✨"}
             </button>
             <p className="mt-4 text-center text-[12px] text-white/45">
               Tu rejoins ma liste VIP. Désinscription possible à tout moment.

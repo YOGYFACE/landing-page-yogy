@@ -88,6 +88,7 @@ app.post('/api/janvier/quiz', express.json({ limit: '7mb' }), async (req, res) =
       pat: process.env.AIRTABLE_PAT,
       baseId: process.env.AIRTABLE_ATELIER_BASE_ID || 'appSz9eVZWu6PoA2A',
       tableId: process.env.AIRTABLE_ATELIER_TABLE_ID || 'tblgeGEVgkZnDxwfR',
+      launchTableId: process.env.AIRTABLE_LAUNCH_TABLE_ID || undefined,
     })
     logQuiz(true, `${q.variant}${out.photo ? ' + photo' : ''}`, q.email)
     return res.json({ ok: true })

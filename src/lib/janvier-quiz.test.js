@@ -9,7 +9,7 @@ import {
   toggleMulti,
   visibleSteps,
 } from './janvier-quiz.js'
-import { parseQuizBody, quizAirtableFields, saveQuiz } from '../../lib/janvier-quiz-server.js'
+import { QUIZ_FIELDS as F, parseQuizBody, quizAirtableFields, saveQuiz } from '../../lib/janvier-quiz-server.js'
 
 const FULL = {
   zone: 'Regard',
@@ -65,23 +65,28 @@ test('corps serveur : email, recordID, photo', () => {
   assert.equal(q.recordId, '')
   assert.equal(q.photo, null)
   assert.equal(q.variant, 'chaudes')
-  const f = quizAirtableFields({ variant: 'chaudes', answers: q.answers, now: new Date('2026-12-22T10:00:00Z') })
-  assert.equal(f.quiz_janv27_preoccupation, 'Regard fatigué / cernes')
-  assert.equal(JSON.parse(f.quiz_janv27_json).age, '45-54 ans')
+  const f = quizAirtableFields({ ...q, inscriptionId: 'recINSINSINSINSIN', now: new Date('2026-12-22T10:00:00Z') })
+  assert.equal(f[F.preoccupation], 'Regard fatigué / cernes')
+  assert.equal(f[F.email], 'a@b.co')
+  assert.deepEqual(f[F.inscription], ['recINSINSINSINSIN'])
+  assert.equal(f[F.source], 'quiz')
+  assert.equal(JSON.parse(f[F.json]).age, '45-54 ans')
 })
 
-test('save : ligne de l’URL si son email correspond, puis PATCH et photo', async () => {
+test('save : ligne Inscriptions de l’URL si son email correspond, ligne Launch liée, puis photo', async () => {
   const calls = []
   const doFetch = async (url, init = {}) => {
     calls.push({ url, method: init.method || 'GET', body: init.body ? JSON.parse(init.body) : null })
     if (url.includes('/recAAAAAAAAAAAAAA?')) return { ok: true, json: async () => ({ id: 'recAAAAAAAAAAAAAA', fields: { Email: 'A@b.co ' } }) }
-    return { ok: true, json: async () => ({ id: 'recAAAAAAAAAAAAAA' }) }
+    return { ok: true, json: async () => ({ id: 'recLLLLLLLLLLLLLL' }) }
   }
   const q = parseQuizBody({ email: 'a@b.co', airtableRecordID: 'recAAAAAAAAAAAAAA', answers: FULL, photo: { type: 'image/jpeg', data: 'aGVsbG8=' } })
-  const out = await saveQuiz(q, { fetch: doFetch, pat: 'p', baseId: 'appX', tableId: 'tblY' })
-  assert.deepEqual(out, { recordId: 'recAAAAAAAAAAAAAA', photo: true })
-  assert.equal(calls[1].method, 'PATCH')
-  assert.match(calls[2].url, /^https:\/\/content\.airtable\.com\/v0\/appX\/recAAAAAAAAAAAAAA\/quiz_janv27_photo\/uploadAttachment$/)
+  const out = await saveQuiz(q, { fetch: doFetch, pat: 'p', baseId: 'appX', tableId: 'tblY', launchTableId: 'tblL' })
+  assert.deepEqual(out, { recordId: 'recLLLLLLLLLLLLLL', inscriptionId: 'recAAAAAAAAAAAAAA', photo: true })
+  assert.equal(calls[1].method, 'POST')
+  assert.equal(calls[1].url, 'https://api.airtable.com/v0/appX/tblL')
+  assert.deepEqual(calls[1].body.fields[F.inscription], ['recAAAAAAAAAAAAAA'])
+  assert.equal(calls[2].url, `https://content.airtable.com/v0/appX/recLLLLLLLLLLLLLL/${F.photo}/uploadAttachment`)
 })
 
 test('save : email différent sur la ligne de l’URL → recherche, sinon création', async () => {
@@ -90,31 +95,54 @@ test('save : email différent sur la ligne de l’URL → recherche, sinon créa
     calls.push({ url, method: init.method || 'GET' })
     if (url.includes('/recAAAAAAAAAAAAAA?')) return { ok: true, json: async () => ({ id: 'recAAAAAAAAAAAAAA', fields: { Email: 'autre@x.fr' } }) }
     if (url.includes('filterByFormula')) return { ok: true, json: async () => ({ records: [] }) }
-    return { ok: true, json: async () => ({ id: 'recNEWNEWNEWNEWNE' }) }
+    if (url.endsWith('/tblY')) return { ok: true, json: async () => ({ id: 'recNEWNEWNEWNEWNE' }) }
+    return { ok: true, json: async () => ({ id: 'recLLLLLLLLLLLLLL' }) }
   }
   const q = parseQuizBody({ email: 'a@b.co', airtableRecordID: 'recAAAAAAAAAAAAAA', answers: FULL })
-  const out = await saveQuiz(q, { fetch: doFetch, pat: 'p', baseId: 'appX', tableId: 'tblY' })
-  assert.equal(out.recordId, 'recNEWNEWNEWNEWNE')
-  assert.deepEqual(calls.map((c) => c.method), ['GET', 'GET', 'POST', 'PATCH'])
+  const out = await saveQuiz(q, { fetch: doFetch, pat: 'p', baseId: 'appX', tableId: 'tblY', launchTableId: 'tblL' })
+  assert.equal(out.inscriptionId, 'recNEWNEWNEWNEWNE')
+  assert.equal(out.recordId, 'recLLLLLLLLLLLLLL')
+  assert.deepEqual(calls.map((c) => c.method), ['GET', 'GET', 'POST', 'POST'])
 })
 
-test('froides : quiz C1 + ajouts, sous-question par zone, préoccupation', async () => {
-  const { QUIZ_FROIDES, PROBLEMES_FROIDES, resolve } = await import('./janvier-quiz.js')
-  assert.equal(QUIZ_FROIDES.length, 15)
-  assert.deepEqual(QUIZ_FROIDES.slice(0, 4).map((s) => s.id), ['age', 'zone', 'probleme', 'depuis'])
-  assert.equal(resolve(QUIZ_FROIDES[2].title, { zone: 'Mes joues' }), "Sur tes joues, qu'est-ce qui te gêne le plus ?")
+const FROIDES_FULL = {
+  age: '45 à 54 ans', zone: 'Mon regard', probleme: 'Cernes', depuis: 'Depuis 1 ou 2 ans',
+  vf1: 'Faux', vf2: 'Vrai', vf3: 'Faux', vf4: 'Vrai', vf5: 'Faux', vf6: 'Vrai',
+  essais: ['Crèmes anti-âge'], resultat: "Je n'ai vu aucune différence",
+  habitude: 'Je fume', tensions: ['Aucune'], test_miroir: 'Rien de particulier',
+  peau_epaisseur: 'Normale', peau_reaction: 'Rien de particulier',
+  connais: "J'ai vu des vidéos", envie: 'Retrouver confiance en moi', temps: '10 minutes',
+}
+
+test('froides v2 : 33 écrans dont 16 questions, 6 vrai/faux, enseignement', async () => {
+  const { QUIZ_FROIDES, PROBLEMES_FROIDES, resolve, isQuestion } = await import('./janvier-quiz.js')
+  assert.equal(QUIZ_FROIDES.length, 33)
+  assert.equal(QUIZ_FROIDES.filter(isQuestion).length, 16)
+  assert.equal(QUIZ_FROIDES.filter((s) => s.type === 'tf').length, 6)
+  assert.deepEqual(QUIZ_FROIDES.filter(isQuestion).slice(0, 4).map((s) => s.id), ['age', 'zone', 'probleme', 'depuis'])
+  const pb = QUIZ_FROIDES.find((s) => s.id === 'probleme')
+  assert.equal(resolve(pb.title, { zone: 'Mes joues' }), "Sur tes joues, qu'est-ce qui te gêne le plus ?")
   assert.equal(preoccupationFor('Mon front', 'Bourrelet au-dessus des sourcils', PROBLEMES_FROIDES), 'Paupières tombantes')
-  const q = parseQuizBody({
-    segment: 'froides',
-    email: 'a@b.co',
-    answers: {
-      age: '45 à 54 ans', zone: 'Mon regard', probleme: 'Cernes', depuis: 'Depuis 1 ou 2 ans',
-      peau_epaisseur: 'Normale', peau_reaction: 'Rien de particulier', essais: ['Crèmes anti-âge'],
-      resultat: "Je n'ai vu aucune différence", habitude: 'Je fume', tensions: ['Aucune'],
-      connais: "J'ai vu des vidéos", envie: 'Retrouver confiance en moi', temps: '10 minutes',
-    },
-  })
+  const e7 = QUIZ_FROIDES.find((s) => s.id === 'e7')
+  assert.match(resolve(e7.body, { resultat: "Je n'ai encore rien commencé" }), /Tant mieux/)
+  const e10 = QUIZ_FROIDES.find((s) => s.id === 'e10')
+  assert.match(resolve(e10.body, { zone: 'Mon ovale' }), /pour ton ovale\./)
+})
+
+test('froides v2 : vrai/faux requis, score envoyé, test miroir', async () => {
+  const { vfBand } = await import('./janvier-quiz.js')
+  const { vf3, ...sansVf3 } = FROIDES_FULL
+  assert.deepEqual(parseQuizBody({ segment: 'froides', email: 'a@b.co', answers: sansVf3 }).missing, ['vf3'])
+  const q = parseQuizBody({ segment: 'froides', email: 'a@b.co', answers: FROIDES_FULL })
   assert.equal(q.ok, true)
-  assert.equal(q.variant, 'froides')
-  assert.equal(quizAirtableFields({ variant: 'froides', answers: q.answers }).quiz_janv27_preoccupation, 'Regard fatigué / cernes')
+  assert.equal(q.answers.vf_score, 5) // vf2 faux
+  assert.equal(q.answers.test_miroir, 'Rien de particulier')
+  assert.equal(vfBand(5).title, 'Impressionnant.')
+  assert.equal(vfBand(2).title, "Tu n'es pas la seule.")
+  const f = quizAirtableFields({ ...q })
+  assert.equal(f[F.preoccupation], 'Regard fatigué / cernes')
+  assert.equal(f[F.segment], 'froides')
+  assert.equal(f[F.score], 5)
+  assert.match(f[F.reponses], /Score vrai ou faux\n→ 5\/6/)
+  assert.match(f[F.reponses], /pénètre en profondeur pour repulper ma peau\. »\n→ Vrai ✗ \(c'est faux\)/)
 })
