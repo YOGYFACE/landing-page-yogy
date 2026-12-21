@@ -414,7 +414,7 @@ export default function JanvierQuiz({ variant = "chaudes", lead = {}, onClose })
               {status === "sending" ? "Envoi en cours…" : QUIZ_COPY[variant]?.submit || "J'envoie mes réponses ✨"}
             </button>
             <p className="mt-4 text-center text-[12px] text-white/45">
-              Tu rejoins ma liste VIP. Désinscription possible à tout moment.
+              Tu recevras mes emails. Désinscription possible à tout moment.
             </p>
           </form>
         )}
@@ -426,12 +426,12 @@ export default function JanvierQuiz({ variant = "chaudes", lead = {}, onClose })
             </span>
             <Kicker className="mt-6">Merci{contact.prenom ? ` ${contact.prenom}` : ""} !</Kicker>
             <h2 className="mt-2 font-display font-black tracking-tighter text-[clamp(2rem,6vw,3rem)] leading-[0.95]">
-              TU ES SUR MA LISTE VIP
+              TU PARTICIPES AU TIRAGE
             </h2>
             <div className="mt-8 space-y-3 text-left">
               {[
-                ["Dimanche 27 décembre", `Tu reçois ta routine vidéo personnalisée. Et si tu fais partie des ${JANV_DRAW_WINNERS} tirées au sort, mon retour vidéo personnel sur tes réponses.`],
-                ["Lundi 28 décembre, 9h", "La vente privée s'ouvre : tu reçois le lien en premier, par email."],
+                ["Dimanche 27 décembre", `Tu reçois ta routine personnalisée, basée sur tes réponses. Et si tu fais partie des ${JANV_DRAW_WINNERS} tirées au sort, mon retour vidéo personnel.`],
+                ["D'ici là", "Garde un œil sur ta boîte mail 🎄 C'est là que tout arrive."],
               ].map(([when, text]) => (
                 <div key={when} className="flex gap-4 rounded-2xl bg-[#FFF8F4] px-5 py-4 shadow-[0_10px_30px_rgba(0,0,0,0.18)]">
                   <Sparkle size={16} className="mt-1 shrink-0" style={{ color: JV.or }} />
