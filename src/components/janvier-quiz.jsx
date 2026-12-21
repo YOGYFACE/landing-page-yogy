@@ -38,13 +38,15 @@ function compressPhoto(file) {
   });
 }
 
-function OptionButton({ label, selected, onClick, multi }) {
+function OptionButton({ label, selected, onClick, multi, compact, dimmed }) {
   return (
     <button
       type="button"
       onClick={onClick}
       aria-pressed={selected}
-      className={`w-full flex items-center gap-3 rounded-2xl px-5 py-4 text-left text-[15.5px] md:text-[16px] transition ${
+      className={`w-full flex items-center gap-3 rounded-2xl text-left transition ${
+        compact ? "px-4 py-1.5 text-[13.5px] leading-snug md:py-2 md:text-[15px]" : "px-5 py-3 md:py-3.5 text-[15px] md:text-[16px]"
+      } ${dimmed ? "opacity-45" : ""} ${
         selected
           ? "bg-white text-[#3F0A1F] font-semibold ring-2 ring-[#D1A256] shadow-[0_10px_24px_rgba(0,0,0,0.25)]"
           : "bg-[#FFF8F4] text-[#3F0A1F] ring-1 ring-[#5C1230]/10 hover:bg-white"
@@ -62,6 +64,13 @@ function OptionButton({ label, selected, onClick, multi }) {
   );
 }
 
+/** Grille des schémas : 2 ou 3 colonnes, lignes égales qui remplissent la hauteur. */
+function imageGrid(n) {
+  const cols = n <= 2 || n === 4 ? 2 : 3;
+  const rows = Math.ceil(n / cols);
+  return { gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`, gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))` };
+}
+
 /** Option illustrée d'un schéma (questions zone et problème). */
 function ImageOptionButton({ label, src, selected, onClick }) {
   return (
@@ -69,14 +78,16 @@ function ImageOptionButton({ label, src, selected, onClick }) {
       type="button"
       onClick={onClick}
       aria-pressed={selected}
-      className={`w-full flex flex-col overflow-hidden rounded-2xl text-left transition ${
+      className={`w-full h-full min-h-0 flex flex-col overflow-hidden rounded-2xl text-left transition ${
         selected
           ? "bg-white text-[#3F0A1F] font-semibold ring-2 ring-[#E9C77B] shadow-[0_10px_24px_rgba(0,0,0,0.25)]"
           : "bg-[#FFF8F4] text-[#3F0A1F] ring-1 ring-[#5C1230]/10 hover:bg-white"
       }`}
     >
-      <img src={src} alt="" loading="lazy" width="560" height="840" className="block w-full aspect-[2/3] object-cover bg-[#FFF8F4]" />
-      <span className="flex items-center gap-2 px-3 py-3 text-[14px] md:text-[15px] leading-snug">
+      <span className="relative block min-h-0 flex-1 bg-[#FFF8F4]">
+        <img src={src} alt="" width="560" height="840" className="absolute inset-0 h-full w-full object-contain" />
+      </span>
+      <span className="flex shrink-0 items-center gap-2 px-2.5 py-2 text-[13px] md:text-[14.5px] leading-tight">
         <span
           className={`grid place-items-center shrink-0 w-4 h-4 rounded-full ${selected ? "bg-[#5C1230]" : "ring-1 ring-[#5C1230]/35"}`}
         >
@@ -220,16 +231,16 @@ export default function JanvierQuiz({ variant = "chaudes", lead = {}, onClose })
 
   return (
     <div
-      className="fixed inset-0 z-[60] overflow-y-auto text-white"
+      className="fixed inset-0 z-[60] overflow-hidden text-white"
       style={{ background: `radial-gradient(120% 80% at 50% 0%, ${JV.bordeaux} 0%, ${JV.nuit} 62%)` }}
       role="dialog"
       aria-modal="true"
       aria-label="Quiz visage"
     >
       <StarField className="opacity-60" />
-      <div className="relative z-10 mx-auto flex min-h-full max-w-[640px] flex-col px-[5%] pb-10">
+      <div className="relative z-10 mx-auto flex h-full max-w-[640px] flex-col px-[5%]">
         {/* En-tête : retour, progression, fermer */}
-        <div className="sticky top-0 z-10 -mx-[5%] px-[5%] pt-4 pb-3" style={{ background: `${JV.nuit}E6` }}>
+        <div className="shrink-0 z-10 -mx-[5%] px-[5%] pt-3 pb-2.5" style={{ background: `${JV.nuit}E6` }}>
           <div className="flex items-center justify-between gap-4">
             <button
               type="button"
@@ -254,8 +265,9 @@ export default function JanvierQuiz({ variant = "chaudes", lead = {}, onClose })
           )}
         </div>
 
+        <div className="-mx-[5%] flex min-h-0 flex-1 flex-col overflow-y-auto px-[5%] pb-5">
         {status === "quiz" && step && !isQuestion(step) && (
-          <div className="flex-1 pt-8 md:pt-12" key={step.id}>
+          <div className="flex-1 pt-4 md:pt-8" key={step.id}>
             {step.type === "info" && <InfoScreen step={step} answers={answers} onNext={next} />}
             {step.type === "tf" && (
               <TrueFalseScreen
@@ -275,17 +287,24 @@ export default function JanvierQuiz({ variant = "chaudes", lead = {}, onClose })
         )}
 
         {status === "quiz" && step && isQuestion(step) && (
-          <div className="flex-1 pt-8 md:pt-12" key={step.id}>
+          <div className="flex min-h-0 flex-1 flex-col pt-4 md:pt-8" key={step.id}>
             <p className="text-[12px] font-semibold uppercase tracking-[0.16em]" style={{ color: JV.orClair }}>
               {step.eyebrow ? `${step.eyebrow} · ` : ""}Question {qNumber} sur {qTotal}
             </p>
-            <h2 className="mt-3 font-display font-black tracking-tight text-[clamp(1.6rem,5.4vw,2.3rem)] leading-[1.05]">
+            <h2 className="mt-2 font-display font-black tracking-tight text-[clamp(1.45rem,5vw,2.2rem)] leading-[1.05]">
               {fr(resolve(step.title, answers))}
             </h2>
-            {step.hint && <p className="mt-3 text-white/65 text-[15px] leading-relaxed">{step.hint}</p>}
+            {step.hint && <p className="mt-1.5 text-white/65 text-[14px] leading-snug">{step.hint}</p>}
 
             {step.type === "single" && (
-              <div className={`mt-7 ${step.columns === 2 ? "grid grid-cols-2 gap-2.5" : "space-y-2.5"}`}>
+              <div
+                className={
+                  step.images
+                    ? "mt-4 grid min-h-[260px] flex-1 gap-2.5"
+                    : `mt-5 ${step.columns === 2 ? "grid grid-cols-2 gap-2" : "space-y-2"}`
+                }
+                style={step.images ? imageGrid(options.length) : undefined}
+              >
                 {options.map((o) =>
                   step.images?.[o] ? (
                     <ImageOptionButton key={o} label={o} src={step.images[o]} selected={value === o} onClick={() => pickSingle(o)} />
@@ -298,22 +317,28 @@ export default function JanvierQuiz({ variant = "chaudes", lead = {}, onClose })
 
             {step.type === "multi" && (
               <>
-                <div className="mt-7 space-y-2.5">
-                  {options.map((o) => (
-                    <OptionButton
-                      key={o}
-                      multi
-                      label={o}
-                      selected={(value || []).includes(o)}
-                      onClick={() => setAnswer(step.id, toggleMulti(value || [], o, step.exclusive))}
-                    />
-                  ))}
+                <div className={`mt-4 ${step.compact ? "space-y-1.5" : "space-y-2"}`}>
+                  {options.map((o) => {
+                    const sel = (value || []).includes(o);
+                    const full = step.max && (value || []).filter((x) => x !== step.exclusive).length >= step.max;
+                    return (
+                      <OptionButton
+                        key={o}
+                        multi
+                        compact={step.compact}
+                        label={o}
+                        selected={sel}
+                        dimmed={full && !sel && o !== step.exclusive}
+                        onClick={() => setAnswer(step.id, toggleMulti(value || [], o, step.exclusive, step.max))}
+                      />
+                    );
+                  })}
                 </div>
                 <button
                   type="button"
                   onClick={next}
                   disabled={!stepAnswered(step, value, answers)}
-                  className={`mt-8 w-full ${primaryBtn}`}
+                  className={`mt-5 w-full ${primaryBtn}`}
                   style={{ background: JV.or, color: JV.nuit }}
                 >
                   Continuer →
@@ -328,7 +353,7 @@ export default function JanvierQuiz({ variant = "chaudes", lead = {}, onClose })
                   onChange={(e) => setAnswer(step.id, e.target.value.slice(0, step.maxLength || 500))}
                   rows={5}
                   placeholder="Par exemple : mes rides du lion me donnent un air sévère…"
-                  className="mt-7 w-full rounded-2xl bg-white px-5 py-4 text-noir text-[15.5px] outline-none ring-2 ring-transparent focus:ring-[#D1A256]"
+                  className="mt-5 w-full rounded-2xl bg-white px-5 py-4 text-noir text-[15.5px] outline-none ring-2 ring-transparent focus:ring-[#D1A256]"
                 />
                 <p className="mt-1.5 text-right text-[12px] text-white/45">
                   {(value || "").length} / {step.maxLength || 500}
@@ -341,11 +366,11 @@ export default function JanvierQuiz({ variant = "chaudes", lead = {}, onClose })
 
             {step.type === "photo" && (
               <>
-                <div className="mt-7 rounded-3xl bg-[#FFF8F4] text-[#3F0A1F] p-5 text-center">
+                <div className="mt-5 rounded-3xl bg-[#FFF8F4] text-[#3F0A1F] p-4 text-center">
                   {photo ? (
-                    <img src={photo.preview} alt="Ta photo" className="mx-auto max-h-[300px] rounded-2xl object-contain" />
+                    <img src={photo.preview} alt="Ta photo" className="mx-auto max-h-[32vh] rounded-2xl object-contain" />
                   ) : (
-                    <div className="py-8">
+                    <div className="py-4">
                       <Sparkle size={26} className="mx-auto" style={{ color: JV.or }} />
                       <p className="mt-3 text-[#3F0A1F]/75 text-[14.5px]">De face, cheveux attachés, à la lumière du jour.</p>
                     </div>
@@ -359,7 +384,7 @@ export default function JanvierQuiz({ variant = "chaudes", lead = {}, onClose })
                     Ta photo reste privée : seules Laury et son équipe la voient.
                   </p>
                 </div>
-                <button type="button" onClick={next} disabled={!photo} className={`mt-6 w-full ${primaryBtn}`} style={{ background: JV.or, color: JV.nuit }}>
+                <button type="button" onClick={next} disabled={!photo} className={`mt-5 w-full ${primaryBtn}`} style={{ background: JV.or, color: JV.nuit }}>
                   Continuer avec ma photo →
                 </button>
                 <button
@@ -386,7 +411,7 @@ export default function JanvierQuiz({ variant = "chaudes", lead = {}, onClose })
               {fr(QUIZ_COPY[variant]?.contactTitle)}
             </h2>
             <p className="mt-3 text-white/65 text-[15px]">Vérifie tes coordonnées, puis valide.</p>
-            <div className="mt-7 space-y-3">
+            <div className="mt-5 space-y-3">
               {[
                 ["prenom", "Prénom", "text", "given-name"],
                 ["email", "Email", "email", "email"],
@@ -410,7 +435,7 @@ export default function JanvierQuiz({ variant = "chaudes", lead = {}, onClose })
                 {error}
               </p>
             )}
-            <button type="submit" disabled={status === "sending"} className={`mt-8 w-full ${primaryBtn}`} style={{ background: JV.or, color: JV.nuit }}>
+            <button type="submit" disabled={status === "sending"} className={`mt-6 w-full ${primaryBtn}`} style={{ background: JV.or, color: JV.nuit }}>
               {status === "sending" ? "Envoi en cours…" : QUIZ_COPY[variant]?.submit || "J'envoie mes réponses ✨"}
             </button>
             <p className="mt-4 text-center text-[12px] text-white/45">
@@ -420,7 +445,7 @@ export default function JanvierQuiz({ variant = "chaudes", lead = {}, onClose })
         )}
 
         {status === "done" && (
-          <div className="flex-1 pt-14 text-center">
+          <div className="flex-1 pt-8 text-center">
             <span className="inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-[12px] font-semibold uppercase tracking-[0.16em]" style={{ background: JV.or, color: JV.nuit }}>
               ✓ C'est envoyé
             </span>
@@ -428,7 +453,7 @@ export default function JanvierQuiz({ variant = "chaudes", lead = {}, onClose })
             <h2 className="mt-2 font-display font-black tracking-tighter text-[clamp(2rem,6vw,3rem)] leading-[0.95]">
               TU PARTICIPES AU TIRAGE
             </h2>
-            <div className="mt-8 space-y-3 text-left">
+            <div className="mt-6 space-y-3 text-left">
               {[
                 ["Dimanche 27 décembre", `Tu reçois ta routine personnalisée, basée sur tes réponses. Et si tu fais partie des ${JANV_DRAW_WINNERS} tirées au sort, mon retour vidéo personnel.`],
                 ["D'ici là", "Garde un œil sur ta boîte mail 🎄 C'est là que tout arrive."],
@@ -444,14 +469,15 @@ export default function JanvierQuiz({ variant = "chaudes", lead = {}, onClose })
                 </div>
               ))}
             </div>
-            <p className="mt-8 font-serif italic text-[20px]" style={{ color: JV.orClair }}>
+            <p className="mt-6 font-serif italic text-[20px]" style={{ color: JV.orClair }}>
               Laury, ta coach 🍃
             </p>
-            <button type="button" onClick={onClose} className="mt-8 text-[14px] text-white/60 underline underline-offset-4 hover:text-white">
+            <button type="button" onClick={onClose} className="mt-5 text-[14px] text-white/60 underline underline-offset-4 hover:text-white">
               Fermer
             </button>
           </div>
         )}
+        </div>
       </div>
     </div>
   );

@@ -24,11 +24,11 @@ export function Rich({ text }) {
 }
 
 export const primaryBtn =
-  "rounded-full px-7 py-4 font-display font-bold text-[16px] tracking-tight shadow-[0_12px_30px_rgba(209,162,86,0.3)] transition hover:-translate-y-0.5 disabled:opacity-40 disabled:hover:translate-y-0";
+  "rounded-full px-7 py-3.5 md:py-4 font-display font-bold text-[16px] tracking-tight shadow-[0_12px_30px_rgba(209,162,86,0.3)] transition hover:-translate-y-0.5 disabled:opacity-40 disabled:hover:translate-y-0";
 
 function Cta({ children, onClick, disabled }) {
   return (
-    <button type="button" onClick={onClick} disabled={disabled} className={`mt-8 w-full ${primaryBtn}`} style={{ background: JV.or, color: JV.nuit }}>
+    <button type="button" onClick={onClick} disabled={disabled} className={`mt-6 w-full ${primaryBtn}`} style={{ background: JV.or, color: JV.nuit }}>
       {children} →
     </button>
   );
@@ -42,9 +42,9 @@ function Title({ step, answers }) {
           {step.eyebrow}
         </p>
       )}
-      <h2 className="mt-3 font-display font-black uppercase tracking-tight text-[clamp(1.75rem,6vw,2.5rem)] leading-[1]">
+      <h2 className="mt-2 font-display font-black uppercase tracking-tight text-[clamp(1.55rem,5.4vw,2.3rem)] leading-[1]">
         {fr(resolve(step.title, answers))}
-        <em className="mt-1 block font-serif normal-case italic font-semibold text-[clamp(1.75rem,6vw,2.5rem)] leading-[1.1]" style={{ color: JV.orClair }}>
+        <em className="mt-1 block font-serif normal-case italic font-semibold text-[clamp(1.55rem,5.4vw,2.3rem)] leading-[1.1]" style={{ color: JV.orClair }}>
           {fr(resolve(step.accent, answers))}
         </em>
       </h2>
@@ -52,9 +52,9 @@ function Title({ step, answers }) {
   );
 }
 
-function Arch({ src, className = "w-[62%]" }) {
+function Arch({ src, className = "w-[min(50%,22vh)]" }) {
   return (
-    <div className={`relative mx-auto mt-7 ${className}`}>
+    <div className={`relative mx-auto mt-6 ${className}`}>
       <div className="absolute -inset-2 rounded-t-full border-[1.5px]" style={{ borderColor: JV.or }} />
       <Sparkle size={18} className="absolute -top-4 -left-3" style={{ color: JV.or }} />
       <img src={src} alt="Laury" className="relative block aspect-[4/5] w-full rounded-t-full object-cover object-top bg-[#EEF0F3]" />
@@ -64,8 +64,8 @@ function Arch({ src, className = "w-[62%]" }) {
 
 function StudyBox({ study }) {
   return (
-    <div className="mt-5 rounded-2xl bg-[#FFF8F4] px-5 py-4 text-[14.5px] leading-relaxed text-[#3b2330] [&_b]:text-[#5C1230]">
-      <p className="mb-1.5 flex items-center gap-2 font-semibold" style={{ color: JV.bordeaux }}>
+    <div className="mt-4 rounded-2xl bg-[#FFF8F4] px-4 py-3 text-[14px] leading-snug text-[#3b2330] [&_b]:text-[#5C1230]">
+      <p className="mb-1 flex items-center gap-2 font-semibold" style={{ color: JV.bordeaux }}>
         <Sparkle size={13} style={{ color: JV.or }} />
         {study[0]}
       </p>
@@ -76,9 +76,9 @@ function StudyBox({ study }) {
 
 export function LauryQuote({ text }) {
   return (
-    <div className="mt-6 flex items-start gap-3.5">
+    <div className="mt-4 flex items-start gap-3.5">
       <img src="/laury-hero.webp" alt="" className="h-12 w-12 shrink-0 rounded-full object-cover object-[50%_15%] ring-[1.5px]" style={{ "--tw-ring-color": JV.or }} />
-      <p className="font-serif italic text-[20px] leading-snug text-white">
+      <p className="font-serif italic text-[18px] md:text-[20px] leading-snug text-white">
         « {text} »
         <span className="mt-1.5 block font-sans not-italic text-[11px] font-semibold uppercase tracking-[0.14em]" style={{ color: JV.or }}>
           Laury, ta coach
@@ -109,11 +109,12 @@ export function InfoScreen({ step, answers, onNext }) {
   return (
     <div>
       <Title step={step} answers={answers} />
+      {step.lead && <p className="mt-3 font-display text-[17px] font-extrabold leading-snug" style={{ color: JV.orClair }}>{fr(step.lead)}</p>}
 
       {step.beforeAfter && (
         <>
-          <div className="relative mt-7 overflow-hidden rounded-2xl">
-            <img src={step.beforeAfter.src} alt="Avant / après d'une cliente" className="block w-full" />
+          <div className="relative mx-auto mt-5 w-fit max-w-full overflow-hidden rounded-2xl">
+            <img src={step.beforeAfter.src} alt="Avant / après d'une cliente" className="block max-h-[29vh] w-auto max-w-full" />
             <span className="absolute bottom-2.5 left-2.5 rounded-full px-3 py-1 text-[12px] font-bold text-white" style={{ background: `${JV.nuit}CC` }}>
               {step.beforeAfter.before}
             </span>
@@ -123,7 +124,7 @@ export function InfoScreen({ step, answers, onNext }) {
           </div>
           {step.loader && (
             <>
-              <LoaderBar className="mt-5" />
+              <LoaderBar className="mt-4" />
               <p className="mt-2.5 text-center text-[14px] text-white/70">{step.loader}</p>
             </>
           )}
@@ -132,37 +133,47 @@ export function InfoScreen({ step, answers, onNext }) {
 
       {step.gallery && (
         <>
-          <div className="mt-7 flex snap-x snap-mandatory gap-3 overflow-x-auto pb-1 [scrollbar-width:none]">
+          <div className="mt-5 flex snap-x snap-mandatory gap-3 overflow-x-auto pb-1 [scrollbar-width:none]">
             {step.gallery.map((src) => (
-              <img key={src} src={src} alt="Avant / après d'une cliente" loading="lazy" className="w-[78%] max-w-[420px] shrink-0 snap-start rounded-2xl" />
+              <img key={src} src={src} alt="Avant / après d'une cliente" loading="lazy" className="h-[28vh] w-auto max-w-[78%] shrink-0 snap-start rounded-2xl object-cover" />
             ))}
           </div>
           {step.galleryNote && <p className="mt-2 text-center text-[12px] text-white/50">{step.galleryNote}</p>}
         </>
       )}
 
-      {step.image && <img src={step.image} alt="" className="mt-7 block w-full rounded-2xl object-cover" loading="lazy" />}
+      {step.image && <img src={step.image} alt="" className="mx-auto mt-5 block max-h-[27vh] w-full rounded-2xl object-cover object-[50%_20%]" loading="lazy" />}
       {step.arch && <Arch src={step.arch} />}
 
       {body && (
-        <p className="mt-6 text-[15.5px] leading-relaxed text-white/85">
+        <p className="mt-4 text-[15px] leading-snug text-white/85">
           <Rich text={body} />
         </p>
       )}
 
       {step.cards && (
-        <div className="mt-6 grid gap-3">
+        <div className="mt-5 grid gap-3">
           {step.cards.map(([title, text, kind]) =>
             kind === "good" ? (
-              <div key={title} className="rounded-2xl px-5 py-4 text-[14.5px] leading-relaxed text-[#4a1a2c]" style={{ background: JV.rose }}>
-                <b className="mb-0.5 block text-[15.5px]" style={{ color: JV.nuit }}>
+              <div
+                key={title}
+                className="relative rounded-2xl bg-[#FFF8F4] px-5 py-4 text-[14.5px] leading-relaxed text-[#3b2330] ring-2 shadow-[0_14px_34px_rgba(209,162,86,0.28)]"
+                style={{ "--tw-ring-color": JV.or }}
+              >
+                <p className="mb-1 flex items-center gap-2.5 font-display text-[16.5px] font-extrabold" style={{ color: JV.nuit }}>
+                  <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full text-[13px] font-black" style={{ background: JV.or, color: JV.nuit }}>
+                    ✓
+                  </span>
                   {title}
-                </b>
+                </p>
                 {text}
               </div>
             ) : (
-              <div key={title} className="rounded-2xl border border-dashed border-[#5C1230]/30 bg-[#FFF8F4]/90 px-5 py-4 text-[14.5px] leading-relaxed text-[#3b2330]/75">
-                <b className="mb-0.5 block text-[15.5px] text-[#3F0A1F] line-through decoration-[#D1A256aa]">{title}</b>
+              <div key={title} className="rounded-2xl bg-black/20 px-5 py-3.5 text-[14px] leading-relaxed text-white/55 ring-1 ring-white/10">
+                <p className="mb-0.5 flex items-center gap-2.5 text-[15px] font-semibold text-white/60">
+                  <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-white/10 text-[12px] text-white/70">✕</span>
+                  <span className="line-through decoration-white/40">{title}</span>
+                </p>
                 {text}
               </div>
             ),
@@ -181,37 +192,56 @@ export function InfoScreen({ step, answers, onNext }) {
 
 export function TrueFalseScreen({ step, value, onAnswer, onNext, total }) {
   const answered = value === "Vrai" || value === "Faux";
-  const isTrue = step.correct === "Vrai";
+  const good = answered && value === step.correct;
+  const GREEN = "#2f6b3f";
+  const RED = "#a02c3c";
   return (
     <div>
       <p className="text-[12px] font-semibold uppercase tracking-[0.16em]" style={{ color: JV.orClair }}>
         Vrai ou faux · {step.n} sur {total}
       </p>
-      <div className="mt-5 rounded-3xl bg-[#FFF8F4] text-[#3F0A1F] px-5 py-6">
-        <h2 className="font-display font-extrabold text-[clamp(1.35rem,4.8vw,1.8rem)] leading-[1.15]">{fr(step.title)}</h2>
+      <div className="mt-4 rounded-3xl bg-[#FFF8F4] text-[#3F0A1F] px-5 py-5">
+        <h2 className="font-display font-extrabold text-[clamp(1.25rem,4.6vw,1.7rem)] leading-[1.15]">{fr(step.title)}</h2>
       </div>
-      <div className="mt-4 grid grid-cols-2 gap-3">
-        {step.options.map((o) => (
-          <button
-            key={o}
-            type="button"
-            disabled={answered}
-            onClick={() => onAnswer(o)}
-            aria-pressed={value === o}
-            className={`rounded-2xl py-4 font-display text-[18px] font-extrabold transition ${
-              value === o ? "bg-white text-[#3F0A1F] ring-2 ring-[#D1A256]" : "bg-[#FFF8F4] text-[#3F0A1F] enabled:hover:bg-white"
-            } ${answered && value !== o ? "opacity-50" : ""}`}
-          >
-            {o}
-          </button>
-        ))}
+      <div className="mt-3 grid grid-cols-2 gap-3">
+        {step.options.map((o) => {
+          const isCorrect = o === step.correct;
+          const picked = value === o;
+          // Après réponse : la bonne réponse en vert, ton choix faux en rouge.
+          const style = answered
+            ? isCorrect
+              ? { background: GREEN, color: "#fff" }
+              : picked
+                ? { background: RED, color: "#fff" }
+                : undefined
+            : undefined;
+          return (
+            <button
+              key={o}
+              type="button"
+              disabled={answered}
+              onClick={() => onAnswer(o)}
+              aria-pressed={picked}
+              style={style}
+              className={`rounded-2xl py-3.5 font-display text-[18px] font-extrabold transition ${
+                answered ? (style ? "" : "bg-[#FFF8F4] text-[#3F0A1F] opacity-40") : "bg-[#FFF8F4] text-[#3F0A1F] hover:bg-white"
+              }`}
+            >
+              {answered && (isCorrect ? "✓ " : picked ? "✕ " : "")}
+              {o}
+            </button>
+          );
+        })}
       </div>
       {answered && (
         <>
-          <div className="mt-5 rounded-2xl px-5 py-4 text-[14.5px] leading-relaxed text-[#3b2330] [&_b]:text-[#5C1230]" style={{ background: JV.creme }} role="status">
-            <p className={`mb-1 flex items-center gap-2 font-display text-[17px] font-extrabold ${isTrue ? "text-[#2f6b3f]" : "text-[#a02c3c]"}`}>
-              <span className={`grid h-6 w-6 place-items-center rounded-full text-[13px] text-white ${isTrue ? "bg-[#2f6b3f]" : "bg-[#a02c3c]"}`}>{isTrue ? "✓" : "✕"}</span>
-              {isTrue ? "Vrai !" : "Faux !"}
+          <div className="mt-4 rounded-2xl px-5 py-4 text-[14.5px] leading-relaxed text-[#3b2330] [&_b]:text-[#5C1230]" style={{ background: JV.creme }} role="status">
+            <p className="mb-1 flex items-center gap-2 font-display text-[17px] font-extrabold" style={{ color: good ? GREEN : RED }}>
+              <span className="grid h-6 w-6 place-items-center rounded-full text-[13px] text-white" style={{ background: good ? GREEN : RED }}>
+                {good ? "✓" : "✕"}
+              </span>
+              {good ? "Bonne réponse !" : "Raté !"}
+              <span className="font-sans text-[14px] font-semibold text-[#3b2330]/70">C'est {step.correct.toLowerCase()}.</span>
             </p>
             <Rich text={step.explanation} />
           </div>

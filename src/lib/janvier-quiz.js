@@ -385,6 +385,7 @@ export const QUIZ_FROIDES = [
     type: 'info',
     title: "Ce n'est pas toi.",
     accent: "C'est la méthode.",
+    lead: "C'est normal, et ce n'est pas de ta faute.",
     cards: [
       ["Ce qu'on te vend", 'Des soins qui agissent en surface ou pour un temps. Quand on arrête, ça revient.', 'bad'],
       [
@@ -410,8 +411,12 @@ export const QUIZ_FROIDES = [
   },
   {
     id: 'habitude',
-    type: 'single',
-    title: 'Laquelle de ces habitudes te ressemble le plus ?',
+    type: 'multi',
+    title: 'Lesquelles de ces habitudes te ressemblent le plus ?',
+    hint: "Jusqu'à 3 réponses.",
+    max: 3,
+    exclusive: 'Aucune de ces habitudes',
+    compact: true,
     options: [
       'Je dors sur le côté ou sur le ventre',
       'Je fronce souvent les sourcils',
@@ -421,12 +426,11 @@ export const QUIZ_FROIDES = [
       'Je plisse les yeux (soleil ou vue)',
       'Je mâche toujours du même côté',
       'Je lève les sourcils pour me maquiller',
-      'Je bois à la paille, je vapote ou je fais la moue',
+      'Je bois à la paille, je vapote, je fais la moue',
       'Je porte une gouttière la nuit',
       'Aucune de ces habitudes',
     ],
   },
-  byId('tensions'),
   {
     id: 'test_miroir',
     type: 'single',
@@ -496,7 +500,7 @@ export const QUIZ_FROIDES = [
   },
   { ...byId('priorite_laury'), id: 'priorite', hint: 'Facultatif · 500 caractères max.' },
   byId('photo'),
-  { id: 'e11', type: 'loader', title: 'Je prépare', accent: 'ta lecture visage…', arch: '/laury-hero.webp', note: 'Zone · habitudes · tensions · peau', ms: 2600 },
+  { id: 'e11', type: 'loader', title: 'Je prépare', accent: 'ta lecture visage…', arch: '/laury-hero.webp', note: 'Zone · habitudes · peau', ms: 2600 },
 ]
 
 export const QUIZ_VARIANTS = { chaudes: QUIZ_CHAUDES, froides: QUIZ_FROIDES }
@@ -540,11 +544,13 @@ export function visibleSteps(steps, answers = {}) {
 }
 
 /** Bascule d'un choix multiple, avec le choix exclusif (« Aucune »). */
-export function toggleMulti(current = [], option, exclusive) {
+export function toggleMulti(current = [], option, exclusive, max) {
   const has = current.includes(option)
   if (has) return current.filter((o) => o !== option)
   if (option === exclusive) return [option]
-  return [...current.filter((o) => o !== exclusive), option]
+  const next = current.filter((o) => o !== exclusive)
+  if (max && next.length >= max) return next
+  return [...next, option]
 }
 
 /** Une réponse permet-elle de passer à l'écran suivant ? */
@@ -580,7 +586,7 @@ export function sanitizeAnswers(raw = {}, steps = QUIZ_CHAUDES) {
     } else if (step.type === 'multi') {
       const opts = resolve(step.options, answers)
       const list = Array.isArray(v) ? [...new Set(v.filter((o) => opts.includes(o)))] : []
-      const clean = step.exclusive && list.includes(step.exclusive) ? [step.exclusive] : list
+      const clean = step.exclusive && list.includes(step.exclusive) ? [step.exclusive] : step.max ? list.slice(0, step.max) : list
       if (clean.length) answers[step.id] = clean
     } else if (step.type === 'text') {
       const t = String(v || '').trim().slice(0, step.maxLength || 500)
