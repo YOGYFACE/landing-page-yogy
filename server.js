@@ -37,6 +37,7 @@ import { handleReplayYoutube } from './lib/replay-youtube.js'
 import { findStudioWebinarId, studioWebinarName } from './lib/atelier-webinar.js'
 import { pushAtelierAc } from './lib/ac-atelier.js'
 import { pushJanvierVip } from './lib/ac-janvier.js'
+import { logQuiz, parseQuizBody, saveQuiz } from './lib/janvier-quiz-server.js'
 import { maskEmail, opsEvent, opsSnapshot, opsSubscribe } from './lib/ops-log.js'
 import { opsPageHtml } from './lib/ops-page.js'
 import {
@@ -71,6 +72,31 @@ app.use(
 
 // Webhook Stripe : body brut pour la signature (AVANT express.json).
 app.post('/api/stripe/webhook', express.raw({ type: 'application/json' }), handleStripeWebhook)
+
+// Quiz du tirage (/vip-janvier) : body plus gros pour la photo facultative.
+// Déclaré AVANT express.json global (32 kb), sinon 413 avec photo.
+app.post('/api/janvier/quiz', express.json({ limit: '7mb' }), async (req, res) => {
+  const q = parseQuizBody(req.body || {})
+  if (!q.ok) {
+    logQuiz(false, q.error, req.body?.email)
+    return res.status(400).json({ error: q.error, missing: q.missing })
+  }
+  // Tag AC (liste VIP + source quiz) en parallèle : le quiz ne bloque pas dessus.
+  pushJanvierVip({ email: q.email, prenom: q.prenom, source: 'quiz' }).catch(() => {})
+  try {
+    const out = await saveQuiz(q, {
+      pat: process.env.AIRTABLE_PAT,
+      baseId: process.env.AIRTABLE_ATELIER_BASE_ID || 'appSz9eVZWu6PoA2A',
+      tableId: process.env.AIRTABLE_ATELIER_TABLE_ID || 'tblgeGEVgkZnDxwfR',
+    })
+    logQuiz(true, `${q.variant}${out.photo ? ' + photo' : ''}`, q.email)
+    return res.json({ ok: true })
+  } catch (e) {
+    console.error('quiz janvier:', e.message || e)
+    logQuiz(false, e.message || 'Airtable', q.email)
+    return res.status(502).json({ error: "Tes réponses n'ont pas pu être enregistrées. Réessaie dans un instant." })
+  }
+})
 
 // Limite la taille du body pour éviter les abus
 app.use(express.json({ limit: '32kb' }))
@@ -112,6 +138,8 @@ const NOINDEX_PATHS = [
   // Launch janvier 2027
   '/vip-janvier',
   '/vip-janvier-1clic',
+  '/vip-janvier-froides',
+  '/vip-janvier-video',
   '/studio-janvier',
   '/studio-janvier-lives',
 ]

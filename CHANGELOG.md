@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-21
+
+### ✨ Added
+
+- **Quiz du tirage sur la LP** : `/vip-janvier` (chaudes) et `/vip-janvier-froides` (quiz initial « Ta lecture visage » + ajouts) ouvrent un quiz plein écran, une question par écran, photo de face facultative, contact pré-rempli depuis `?email=&prenom=&phone=&airtableRecordID=`.
+- **`POST /api/janvier/quiz`** : réponses dans Inscriptions (ligne `airtableRecordID` si l'email correspond, sinon la plus récente de l'email, sinon nouvelle ligne `formName=quiz-janv27`). Champs `quiz_janv27_at`, `_segment`, `_preoccupation`, `_reponses`, `_json`, `_photo` (pièce jointe). Tag AC `[janv27] VIP via quiz`.
+
 ## 2026-12-20
 
 ### ✨ Added

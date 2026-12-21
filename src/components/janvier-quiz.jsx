@@ -1,0 +1,403 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import { captureEvent } from "../lib/analytics";
+import { isValidEmail } from "../lib/stripe-checkout";
+import {
+  QUIZ_COPY,
+  QUIZ_VARIANTS,
+  resolve,
+  stepAnswered,
+  toggleMulti,
+  visibleSteps,
+} from "../lib/janvier-quiz";
+import { JANV_DRAW_WINNERS } from "../lib/janvier-launch";
+import { Check, JV, Kicker, Sparkle, StarField } from "./janvier-ui";
+
+/** Photo → JPEG 1400 px max, base64 sans préfixe (~300 ko). */
+function compressPhoto(file) {
+  return new Promise((resolveP, reject) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      const max = 1400;
+      const k = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.width * k);
+      c.height = Math.round(img.height * k);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      const dataUrl = c.toDataURL("image/jpeg", 0.85);
+      resolveP({ type: "image/jpeg", data: dataUrl.split(",")[1], preview: dataUrl });
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error("photo"));
+    };
+    img.src = url;
+  });
+}
+
+function OptionButton({ label, selected, onClick, multi }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={selected}
+      className={`w-full flex items-center gap-3 rounded-2xl px-5 py-4 text-left text-[15.5px] md:text-[16px] transition ${
+        selected
+          ? "bg-white text-[#3F0A1F] font-semibold shadow-[0_10px_24px_rgba(0,0,0,0.25)]"
+          : "bg-white/[0.07] text-white ring-1 ring-white/15 hover:bg-white/[0.12]"
+      }`}
+    >
+      <span
+        className={`grid place-items-center shrink-0 w-5 h-5 ${multi ? "rounded-md" : "rounded-full"} ${
+          selected ? "bg-[#5C1230]" : "ring-1 ring-white/40"
+        }`}
+      >
+        {selected && <Check color="#fff" className="w-3.5 h-3.5" />}
+      </span>
+      {label}
+    </button>
+  );
+}
+
+const primaryBtn =
+  "rounded-full px-7 py-4 font-display font-bold text-[16px] tracking-tight shadow-[0_12px_30px_rgba(209,162,86,0.3)] transition hover:-translate-y-0.5 disabled:opacity-40 disabled:hover:translate-y-0";
+
+/**
+ * Quiz plein écran. `lead` : email, prenom, phone, airtableRecordID de l'URL.
+ * Envoi unique à la fin (réponses + photo + contact) vers /api/janvier/quiz.
+ */
+export default function JanvierQuiz({ variant = "chaudes", lead = {}, onClose }) {
+  const steps = QUIZ_VARIANTS[variant];
+  const [answers, setAnswers] = useState({});
+  const [index, setIndex] = useState(0);
+  const [photo, setPhoto] = useState(null);
+  const [photoError, setPhotoError] = useState("");
+  const [contact, setContact] = useState({
+    prenom: lead.prenom || "",
+    email: lead.email || "",
+    phone: lead.phone || "",
+  });
+  const [status, setStatus] = useState("quiz"); // quiz | contact | sending | done
+  const [error, setError] = useState("");
+  const advanceTimer = useRef(null);
+
+  const visible = useMemo(() => visibleSteps(steps, answers), [steps, answers]);
+  const step = visible[Math.min(index, visible.length - 1)];
+  const total = visible.length + 1; // + écran contact
+  const position = status === "quiz" ? index + 1 : total;
+
+  useEffect(() => {
+    captureEvent("janv_quiz_start", { variant });
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = "";
+      clearTimeout(advanceTimer.current);
+    };
+  }, [variant]);
+
+  const next = () => {
+    clearTimeout(advanceTimer.current);
+    if (index + 1 < visible.length) setIndex(index + 1);
+    else setStatus("contact");
+    captureEvent("janv_quiz_step", { variant, step: step?.id });
+  };
+
+  const back = () => {
+    clearTimeout(advanceTimer.current);
+    if (status === "contact") {
+      setStatus("quiz");
+      setIndex(visible.length - 1);
+    } else if (index > 0) setIndex(index - 1);
+  };
+
+  const setAnswer = (id, value) => {
+    setAnswers((a) => {
+      const out = { ...a, [id]: value };
+      // Changer de zone efface le problème lié (ses choix dépendent de la zone).
+      if (id === "zone") {
+        delete out.probleme;
+        if (out.zone2 === value) delete out.zone2;
+      }
+      if (id === "zone" || id === "zone2") delete out.probleme2;
+      return out;
+    });
+  };
+
+  const pickSingle = (option) => {
+    setAnswer(step.id, option);
+    clearTimeout(advanceTimer.current);
+    const at = index;
+    const vis = visibleSteps(steps, { ...answers, [step.id]: option });
+    captureEvent("janv_quiz_step", { variant, step: step.id });
+    // Petit délai : la sélection se voit avant de passer à la suite.
+    advanceTimer.current = setTimeout(() => {
+      if (at + 1 < vis.length) setIndex(at + 1);
+      else setStatus("contact");
+    }, 260);
+  };
+
+  const onPhoto = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setPhotoError("");
+    try {
+      setPhoto(await compressPhoto(file));
+    } catch {
+      setPhotoError("Cette photo n'a pas pu être lue. Essaie une autre, ou passe cette étape.");
+    }
+  };
+
+  const submit = async (e) => {
+    e.preventDefault();
+    if (!isValidEmail(contact.email)) {
+      setError("Indique une adresse email valide.");
+      return;
+    }
+    setStatus("sending");
+    setError("");
+    try {
+      const res = await fetch("/api/janvier/quiz", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          segment: variant,
+          email: contact.email.trim(),
+          prenom: contact.prenom.trim(),
+          phone: contact.phone.trim(),
+          airtableRecordID: lead.airtableRecordID || "",
+          answers,
+          ...(photo ? { photo: { type: photo.type, data: photo.data } } : {}),
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "envoi");
+      captureEvent("janv_quiz_done", { variant, photo: !!photo });
+      setStatus("done");
+    } catch (err) {
+      setError(
+        err.message && err.message !== "envoi"
+          ? err.message
+          : "Tes réponses n'ont pas pu être envoyées. Réessaie dans un instant.",
+      );
+      setStatus("contact");
+    }
+  };
+
+  const value = step ? answers[step.id] : undefined;
+  const options = step ? resolve(step.options, answers) || [] : [];
+
+  return (
+    <div
+      className="fixed inset-0 z-[60] overflow-y-auto text-white"
+      style={{ background: `radial-gradient(120% 80% at 50% 0%, ${JV.bordeaux} 0%, ${JV.nuit} 62%)` }}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Quiz visage"
+    >
+      <StarField className="opacity-60" />
+      <div className="relative z-10 mx-auto flex min-h-full max-w-[640px] flex-col px-[5%] pb-10">
+        {/* En-tête : retour, progression, fermer */}
+        <div className="sticky top-0 z-10 -mx-[5%] px-[5%] pt-4 pb-3" style={{ background: `${JV.nuit}E6` }}>
+          <div className="flex items-center justify-between gap-4">
+            <button
+              type="button"
+              onClick={back}
+              disabled={status === "done" || (status === "quiz" && index === 0)}
+              className="text-[14px] text-white/70 hover:text-white disabled:invisible"
+            >
+              ← Retour
+            </button>
+            <img src="/logo-yogyface-light.png" alt="YoGyFace" className="h-6 w-auto" />
+            <button type="button" onClick={onClose} className="text-[22px] leading-none text-white/60 hover:text-white" aria-label="Fermer le quiz">
+              ×
+            </button>
+          </div>
+          {status !== "done" && (
+            <div className="mt-3 h-1.5 rounded-full bg-white/10 overflow-hidden">
+              <div
+                className="h-full rounded-full transition-all duration-500"
+                style={{ width: `${Math.round((position / total) * 100)}%`, background: JV.or }}
+              />
+            </div>
+          )}
+        </div>
+
+        {status === "quiz" && step && (
+          <div className="flex-1 pt-8 md:pt-12" key={step.id}>
+            <p className="text-[12px] font-semibold uppercase tracking-[0.16em]" style={{ color: JV.orClair }}>
+              Question {position} sur {total}
+            </p>
+            <h2 className="mt-3 font-display font-black tracking-tight text-[clamp(1.6rem,5.4vw,2.3rem)] leading-[1.05]">
+              {resolve(step.title, answers)}
+            </h2>
+            {step.hint && <p className="mt-3 text-white/65 text-[15px] leading-relaxed">{step.hint}</p>}
+
+            {step.type === "single" && (
+              <div className="mt-7 space-y-2.5">
+                {options.map((o) => (
+                  <OptionButton key={o} label={o} selected={value === o} onClick={() => pickSingle(o)} />
+                ))}
+              </div>
+            )}
+
+            {step.type === "multi" && (
+              <>
+                <div className="mt-7 space-y-2.5">
+                  {options.map((o) => (
+                    <OptionButton
+                      key={o}
+                      multi
+                      label={o}
+                      selected={(value || []).includes(o)}
+                      onClick={() => setAnswer(step.id, toggleMulti(value || [], o, step.exclusive))}
+                    />
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  onClick={next}
+                  disabled={!stepAnswered(step, value, answers)}
+                  className={`mt-8 w-full ${primaryBtn}`}
+                  style={{ background: JV.or, color: JV.nuit }}
+                >
+                  Continuer →
+                </button>
+              </>
+            )}
+
+            {step.type === "text" && (
+              <>
+                <textarea
+                  value={value || ""}
+                  onChange={(e) => setAnswer(step.id, e.target.value.slice(0, step.maxLength || 500))}
+                  rows={5}
+                  placeholder="Par exemple : mes rides du lion me donnent un air sévère…"
+                  className="mt-7 w-full rounded-2xl bg-white px-5 py-4 text-noir text-[15.5px] outline-none ring-2 ring-transparent focus:ring-[#D1A256]"
+                />
+                <p className="mt-1.5 text-right text-[12px] text-white/45">
+                  {(value || "").length} / {step.maxLength || 500}
+                </p>
+                <button type="button" onClick={next} className={`mt-5 w-full ${primaryBtn}`} style={{ background: JV.or, color: JV.nuit }}>
+                  {String(value || "").trim() ? "Continuer →" : "Passer cette question →"}
+                </button>
+              </>
+            )}
+
+            {step.type === "photo" && (
+              <>
+                <div className="mt-7 rounded-3xl bg-white/[0.06] ring-1 ring-white/15 p-5 text-center">
+                  {photo ? (
+                    <img src={photo.preview} alt="Ta photo" className="mx-auto max-h-[300px] rounded-2xl object-contain" />
+                  ) : (
+                    <div className="py-8">
+                      <Sparkle size={26} className="mx-auto" style={{ color: JV.or }} />
+                      <p className="mt-3 text-white/70 text-[14.5px]">De face, cheveux attachés, à la lumière du jour.</p>
+                    </div>
+                  )}
+                  <label className="mt-4 inline-flex cursor-pointer items-center justify-center rounded-full bg-white/10 px-5 py-2.5 text-[14px] font-semibold ring-1 ring-white/25 hover:bg-white/15">
+                    {photo ? "Changer de photo" : "Choisir ou prendre une photo"}
+                    <input type="file" accept="image/*" capture="user" onChange={onPhoto} className="sr-only" />
+                  </label>
+                  {photoError && <p className="mt-3 text-[13px]" style={{ color: JV.orClair }}>{photoError}</p>}
+                  <p className="mt-4 text-[12px] text-white/45">
+                    Ta photo reste privée : seules Laury et son équipe la voient.
+                  </p>
+                </div>
+                <button type="button" onClick={next} disabled={!photo} className={`mt-6 w-full ${primaryBtn}`} style={{ background: JV.or, color: JV.nuit }}>
+                  Continuer avec ma photo →
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPhoto(null);
+                    next();
+                  }}
+                  className="mt-4 w-full rounded-full px-6 py-3.5 text-[15px] font-semibold text-white ring-1 ring-white/30 hover:bg-white/10"
+                >
+                  Passer cette étape
+                </button>
+              </>
+            )}
+          </div>
+        )}
+
+        {(status === "contact" || status === "sending") && (
+          <form onSubmit={submit} className="flex-1 pt-8 md:pt-12">
+            <p className="text-[12px] font-semibold uppercase tracking-[0.16em]" style={{ color: JV.orClair }}>
+              Dernière étape
+            </p>
+            <h2 className="mt-3 font-display font-black tracking-tight text-[clamp(1.6rem,5.4vw,2.3rem)] leading-[1.05]">
+              {QUIZ_COPY[variant]?.contactTitle}
+            </h2>
+            <p className="mt-3 text-white/65 text-[15px]">Vérifie tes coordonnées, puis valide.</p>
+            <div className="mt-7 space-y-3">
+              {[
+                ["prenom", "Prénom", "text", "given-name"],
+                ["email", "Email", "email", "email"],
+                ["phone", "Téléphone (facultatif)", "tel", "tel"],
+              ].map(([k, label, type, auto]) => (
+                <label key={k} className="block">
+                  <span className="text-[13px] text-white/70">{label}</span>
+                  <input
+                    type={type}
+                    autoComplete={auto}
+                    required={k === "email"}
+                    value={contact[k]}
+                    onChange={(e) => setContact((c) => ({ ...c, [k]: e.target.value }))}
+                    className="mt-1 w-full rounded-2xl bg-white px-5 py-3.5 text-noir text-[15.5px] outline-none ring-2 ring-transparent focus:ring-[#D1A256]"
+                  />
+                </label>
+              ))}
+            </div>
+            {error && (
+              <p role="alert" className="mt-4 text-[14px] font-semibold" style={{ color: JV.orClair }}>
+                {error}
+              </p>
+            )}
+            <button type="submit" disabled={status === "sending"} className={`mt-8 w-full ${primaryBtn}`} style={{ background: JV.or, color: JV.nuit }}>
+              {status === "sending" ? "Envoi en cours…" : "J'envoie mes réponses ✨"}
+            </button>
+            <p className="mt-4 text-center text-[12px] text-white/45">
+              Tu rejoins ma liste VIP. Désinscription possible à tout moment.
+            </p>
+          </form>
+        )}
+
+        {status === "done" && (
+          <div className="flex-1 pt-14 text-center">
+            <span className="inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-[12px] font-semibold uppercase tracking-[0.16em]" style={{ background: JV.or, color: JV.nuit }}>
+              ✓ C'est envoyé
+            </span>
+            <Kicker className="mt-6">Merci{contact.prenom ? ` ${contact.prenom}` : ""} !</Kicker>
+            <h2 className="mt-2 font-display font-black tracking-tighter text-[clamp(2rem,6vw,3rem)] leading-[0.95]">
+              TU ES SUR MA LISTE VIP
+            </h2>
+            <div className="mt-8 space-y-3 text-left">
+              {[
+                ["Dimanche 27 décembre", `Tu reçois ta routine vidéo personnalisée. Et si tu fais partie des ${JANV_DRAW_WINNERS} tirées au sort, mon retour vidéo personnel sur tes réponses.`],
+                ["Lundi 28 décembre, 9h", "La vente privée s'ouvre : tu reçois le lien en premier, par email."],
+              ].map(([when, text]) => (
+                <div key={when} className="flex gap-4 rounded-2xl bg-white/[0.06] ring-1 ring-white/10 px-5 py-4">
+                  <Sparkle size={16} className="mt-1 shrink-0" style={{ color: JV.or }} />
+                  <div>
+                    <p className="text-[12px] font-semibold uppercase tracking-[0.14em]" style={{ color: JV.orClair }}>
+                      {when}
+                    </p>
+                    <p className="text-white/85 text-[15px] leading-relaxed">{text}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <p className="mt-8 font-serif italic text-[20px]" style={{ color: JV.orClair }}>
+              Laury, ta coach 🍃
+            </p>
+            <button type="button" onClick={onClose} className="mt-8 text-[14px] text-white/60 underline underline-offset-4 hover:text-white">
+              Fermer
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
