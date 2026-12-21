@@ -2,8 +2,14 @@
 
 ## 2026-12-21
 
+### ✨ Added
+
+- Suivi des visites des LP du quiz : une visite de `/quizz-de-noel-c` ou `/quizz-de-noel-f` avec `?airtableRecordID=rec…` ajoute une ligne « JJ/MM/AAAA HH:mm · page » (heure de Paris) au champ `visitedXmasQuizzPage` de la fiche Inscriptions (`POST /api/janvier/visit`, anti-doublon 10 min, 100 lignes max).
+
 ### 🔧 Changed
 
+- Quiz : tout tient à l'écran sans scroll sur mobile (390×700) et desktop. Les schémas remplissent la hauteur en grille de 2 ou 3, et les espacements et images sont adaptés à la hauteur d'écran (le scroll reste en secours sur les très petits écrans). Vrai/faux : « Bonne réponse ! » ou « Raté ! C'est vrai/faux », bonne réponse en vert et mauvais choix en rouge. Cards « ce qu'on te vend » (sombre, ✕) et « ce que je te propose » (crème, liseré doré, ✓) bien distinctes. Ajout de « C'est normal, et ce n'est pas de ta faute. » Froides : habitudes à choix multiple (3 max), question « tensions » retirée.
+- LP du quiz de Noël (Marin) : plus aucune mention de liste VIP ni de vente privée. La page présente le tirage (40 retours vidéo) et la routine personnalisée pour toutes les autres, avec un compte à rebours jusqu'au tirage (27/12 9h). Le retour vidéo part des réponses au quiz, pas d'une analyse du visage. L'écran de fin du quiz affiche « Tu participes au tirage ».
 - LP du quiz de Noël renommées (Marin) : `/vip-janvier` → `/quizz-de-noel-c` (chaudes), `/vip-janvier-froides` → `/quizz-de-noel-f` (froides). Les anciennes URL redirigent (301) en gardant les paramètres.
 - Pages janvier : cards en blanc cassé (#FFF8F4, texte bordeaux) sur le fond bordeaux pour éclaircir : options et écrans du quiz, écran de fin, vrai/faux, étude, photo, « muscle trop contracté / endormi » sur /studio-janvier, packs de lives.
 - Quiz chaudes et froides : chaque option des questions zone et problème affiche son schéma (28 illustrations kie.ai validées par Marin, `public/quiz-janvier/schemas/`), en grille de 2.

@@ -15,6 +15,8 @@ export const JANV_SALES_END = Date.parse('2027-01-05T22:59:59Z')
 export const JANV_DRAW_DATE_LABEL = 'dimanche 27 décembre'
 /** 40 gagnantes reçoivent leur vidéo perso ; les autres reçoivent une routine. */
 export const JANV_DRAW_WINNERS = 40
+/** Tirage au sort : dimanche 27 déc 2026, 9h00 à Paris (compte à rebours des LP du quiz). */
+export const JANV_DRAW_AT = Date.parse('2026-12-27T08:00:00Z')
 
 /**
  * Quiz Custom One du nouveau funnel. Lien à venir : on le pose ici (ou en

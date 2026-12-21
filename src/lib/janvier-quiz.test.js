@@ -109,15 +109,15 @@ const FROIDES_FULL = {
   age: '45 à 54 ans', zone: 'Mon regard', probleme: 'Cernes', depuis: 'Depuis 1 ou 2 ans',
   vf1: 'Faux', vf2: 'Vrai', vf3: 'Faux', vf4: 'Vrai', vf5: 'Faux', vf6: 'Vrai',
   essais: ['Crèmes anti-âge'], resultat: "Je n'ai vu aucune différence",
-  habitude: 'Je fume', tensions: ['Aucune'], test_miroir: 'Rien de particulier',
+  habitude: ['Je fume'], test_miroir: 'Rien de particulier',
   peau_epaisseur: 'Normale', peau_reaction: 'Rien de particulier',
   connais: "J'ai vu des vidéos", envie: 'Retrouver confiance en moi', temps: '10 minutes',
 }
 
-test('froides v2 : 33 écrans dont 16 questions, 6 vrai/faux, enseignement', async () => {
+test('froides v2 : 32 écrans dont 15 questions, 6 vrai/faux, enseignement', async () => {
   const { QUIZ_FROIDES, PROBLEMES_FROIDES, resolve, isQuestion } = await import('./janvier-quiz.js')
-  assert.equal(QUIZ_FROIDES.length, 33)
-  assert.equal(QUIZ_FROIDES.filter(isQuestion).length, 16)
+  assert.equal(QUIZ_FROIDES.length, 32)
+  assert.equal(QUIZ_FROIDES.filter(isQuestion).length, 15)
   assert.equal(QUIZ_FROIDES.filter((s) => s.type === 'tf').length, 6)
   assert.deepEqual(QUIZ_FROIDES.filter(isQuestion).slice(0, 4).map((s) => s.id), ['age', 'zone', 'probleme', 'depuis'])
   const pb = QUIZ_FROIDES.find((s) => s.id === 'probleme')
@@ -166,4 +166,39 @@ test('chaque zone et chaque problème a son schéma, et le fichier existe', asyn
     assert.ok(SCHEMAS[l], `schéma manquant : ${l}`)
     assert.ok(existsSync(new URL(`../../public${SCHEMAS[l]}`, import.meta.url)), `fichier manquant : ${SCHEMAS[l]}`)
   }
+})
+
+test('suivi des visites : validation, ligne horodatée Paris, anti-doublon 10 min, PATCH Airtable', async () => {
+  const { parseVisitBody, appendVisit, trackVisit } = await import('../../lib/janvier-quiz-server.js')
+  assert.equal(parseVisitBody({ recordId: '%AIRTABLERECORDID%', page: 'quizz-de-noel-c' }).ok, false)
+  assert.equal(parseVisitBody({ recordId: 'recczKVfjRngoVeBr', page: 'autre' }).ok, false)
+  assert.deepEqual(parseVisitBody({ recordId: 'recczKVfjRngoVeBr', page: 'quizz-de-noel-f' }), { ok: true, recordId: 'recczKVfjRngoVeBr', page: 'quizz-de-noel-f' })
+  const t = new Date('2026-12-21T17:45:00Z')
+  const one = appendVisit('', 'quizz-de-noel-c', t)
+  assert.equal(one, '21/12/2026 18:45 · quizz-de-noel-c')
+  assert.equal(appendVisit(one, 'quizz-de-noel-c', new Date('2026-12-21T17:50:00Z')), null)
+  assert.equal(appendVisit(one, 'quizz-de-noel-f', new Date('2026-12-21T17:50:00Z')).split('\n').length, 2)
+  assert.equal(appendVisit(one, 'quizz-de-noel-c', new Date('2026-12-21T18:00:00Z')).split('\n').length, 2)
+  const calls = []
+  const fetch = async (url, init = {}) => {
+    calls.push({ url, init })
+    return { ok: true, json: async () => (init.method === 'PATCH' ? {} : { id: 'recczKVfjRngoVeBr', fields: { visitedXmasQuizzPage: one } }) }
+  }
+  await trackVisit({ recordId: 'recczKVfjRngoVeBr', page: 'quizz-de-noel-f' }, { fetch, pat: 'x', baseId: 'appX', tableId: 'tblY', now: new Date('2026-12-22T09:00:00Z') })
+  assert.equal(calls.length, 2)
+  assert.equal(calls[1].init.method, 'PATCH')
+  assert.equal(JSON.parse(calls[1].init.body).fields.visitedXmasQuizzPage, `${one}\n22/12/2026 10:00 · quizz-de-noel-f`)
+})
+
+test('habitudes (froides) : multi, 3 max, « Aucune » exclusive', async () => {
+  const { QUIZ_FROIDES } = await import('./janvier-quiz.js')
+  const h = QUIZ_FROIDES.find((s) => s.id === 'habitude')
+  assert.equal(h.type, 'multi')
+  assert.equal(QUIZ_FROIDES.some((s) => s.id === 'tensions'), false)
+  let v = []
+  for (const o of h.options.slice(0, 5)) v = toggleMulti(v, o, h.exclusive, h.max)
+  assert.equal(v.length, 3)
+  assert.deepEqual(toggleMulti(v, h.exclusive, h.exclusive, h.max), [h.exclusive])
+  const { answers } = sanitizeAnswers({ habitude: h.options.slice(0, 5) }, QUIZ_FROIDES)
+  assert.equal(answers.habitude.length, 3)
 })
