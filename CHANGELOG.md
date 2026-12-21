@@ -4,6 +4,10 @@
 
 ### ✨ Added
 
+- Images des emails du launch hébergées sous `/emails/janv27/` (21 fichiers jpg + logo.png) pour ActiveCampaign.
+
+### ✨ Added
+
 - Suivi des visites des LP du quiz : une visite de `/quizz-de-noel-c` ou `/quizz-de-noel-f` avec `?airtableRecordID=rec…` ajoute une ligne « JJ/MM/AAAA HH:mm · page » (heure de Paris) au champ `visitedXmasQuizzPage` de la fiche Inscriptions (`POST /api/janvier/visit`, anti-doublon 10 min, 100 lignes max).
 
 ### 🔧 Changed
