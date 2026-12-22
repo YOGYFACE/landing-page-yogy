@@ -389,7 +389,7 @@ export default function JanvierQuiz({ variant = "chaudes", lead = {}, onClose })
                   </label>
                   {photoError && <p className="mt-3 text-[13px] text-[#a02c3c]">{photoError}</p>}
                   <p className="mt-4 text-[12px] text-[#3F0A1F]/55">
-                    Ta photo reste privée : seules Laury et son équipe la voient.
+                    Ta photo reste privée : elle ne sera jamais utilisée ailleurs que pour te faire mon retour vidéo.
                   </p>
                 </div>
                 <button type="button" onClick={next} disabled={!photo} className={`mt-5 w-full ${primaryBtn}`} style={{ background: JV.or, color: JV.nuit }}>

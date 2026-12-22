@@ -2,6 +2,10 @@
 
 ## 2026-12-22
 
+### 🔧 Changed
+
+- Quiz : mention sous la photo « Ta photo reste privée : elle ne sera jamais utilisée ailleurs que pour te faire mon retour vidéo. » (Marin).
+
 ### ✨ Added
 
 - Quiz de Noël (chaudes et froides) : ligne « Pourquoi je te demande ça » sous chaque question (textes validés par Marin). Options compactes resserrées pour rester sans scroll.
