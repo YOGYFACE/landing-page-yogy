@@ -1,6 +1,9 @@
 # Changelog
 
 ## 2026-12-22
+- Quiz : les avant/après du carrousel s’affichent en entier (plus de recadrage).
+
+## 2026-12-22
 
 ### 🔧 Changed
 

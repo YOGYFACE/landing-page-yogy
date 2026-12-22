@@ -135,7 +135,7 @@ export function InfoScreen({ step, answers, onNext }) {
         <>
           <div className="mt-5 flex snap-x snap-mandatory gap-3 overflow-x-auto pb-1 [scrollbar-width:none]">
             {step.gallery.map((src) => (
-              <img key={src} src={src} alt="Avant / après d'une cliente" loading="lazy" className="h-[28vh] w-auto max-w-[78%] shrink-0 snap-start rounded-2xl object-cover" />
+              <img key={src} src={src} alt="Avant / après d'une cliente" loading="lazy" className="block h-auto w-[88%] shrink-0 snap-start rounded-2xl md:w-[70%]" />
             ))}
           </div>
           {step.galleryNote && <p className="mt-2 text-center text-[12px] text-white/50">{step.galleryNote}</p>}
