@@ -142,7 +142,7 @@ export function InfoScreen({ step, answers, onNext }) {
         </>
       )}
 
-      {step.image && <img src={step.image} alt="" className="mx-auto mt-5 block max-h-[27vh] w-full rounded-2xl object-cover object-[50%_20%]" loading="lazy" />}
+      {step.image && <img src={step.image} alt="" className="mx-auto mt-5 block h-auto max-h-[26vh] w-auto max-w-full rounded-2xl md:max-h-[32vh]" loading="lazy" />}
       {step.arch && <Arch src={step.arch} />}
 
       {body && (

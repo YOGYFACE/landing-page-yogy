@@ -247,7 +247,7 @@ const BA = (n) => `/ba-${String(n).padStart(2, '0')}.webp`
 /** Avant / après d'une cliente, mois 0 → mois 5 (photo envoyée par Marin le 22/12). */
 const AVAP_MOIS5 = '/quiz-janvier/avap-mois5.webp'
 
-/** Phrase d'E7 selon la réponse « Et ça a donné quoi ? ». */
+/** Réponses de « Et ça a donné quoi ? » (les phrases ne s'affichent plus, Marin 22/12). */
 const POURQUOI_RESULTAT = {
   "Ça a marché un temps puis c'est revenu": "Normal : on agissait sur l'effet, pas sur la cause.",
   "Je n'ai vu aucune différence": "Normal : rien n'allait jusqu'au muscle.",
@@ -367,7 +367,6 @@ export const QUIZ_FROIDES = [
     options: [
       'Crèmes anti-âge',
       'Compléments ou collagène',
-      'Yoga du visage',
       'Soins en institut ou Kobido',
       'Masque LED ou appareil',
       'Injections ou Botox',
@@ -384,9 +383,9 @@ export const QUIZ_FROIDES = [
   {
     id: 'e7',
     type: 'info',
-    title: "Ce n'est pas toi.",
-    accent: "C'est la méthode.",
-    lead: "C'est normal, et ce n'est pas de ta faute.",
+    title: "C'est normal,",
+    accent: "et ce n'est pas de ta faute.",
+    lead: "C'est la méthode, rien de ce que tu as fait n'allait jusqu'au muscle.",
     cards: [
       ["Ce qu'on te vend", 'Des soins qui agissent en surface ou pour un temps. Quand on arrête, ça revient.', 'bad'],
       [
@@ -395,7 +394,6 @@ export const QUIZ_FROIDES = [
         'good',
       ],
     ],
-    body: (a) => (POURQUOI_RESULTAT[a.resultat] ? `**${POURQUOI_RESULTAT[a.resultat]}**` : ''),
     cta: 'Ça me parle',
   },
 
@@ -423,12 +421,9 @@ export const QUIZ_FROIDES = [
       'Je fronce souvent les sourcils',
       'Je serre les mâchoires',
       "J'ai la tête penchée sur mon téléphone",
-      'Je fume',
       'Je plisse les yeux (soleil ou vue)',
-      'Je mâche toujours du même côté',
       'Je lève les sourcils pour me maquiller',
-      'Je bois à la paille, je vapote, je fais la moue',
-      'Je porte une gouttière la nuit',
+      'Je fume, je bois à la paille ou je vapote',
       'Aucune de ces habitudes',
     ],
   },
@@ -495,7 +490,6 @@ export const QUIZ_FROIDES = [
     arch: '/laury-hero.webp',
     body: (a) =>
       `Avec tes réponses, je sais déjà sur quels muscles travailler pour ${tonZone(a.zone)}. Les femmes que j'ai accompagnées avec la même gêne ont vu de beaux changements en quelques semaines.`,
-    note: 'Résultats individuels, ils varient.',
     study: ['Deux dernières choses', 'Pour que mon retour soit vraiment précis.'],
     cta: 'Continuer',
   },

@@ -109,7 +109,7 @@ const FROIDES_FULL = {
   age: '45 à 54 ans', zone: 'Mon regard', probleme: 'Cernes', depuis: 'Depuis 1 ou 2 ans',
   vf1: 'Faux', vf2: 'Vrai', vf3: 'Faux', vf4: 'Vrai', vf5: 'Faux', vf6: 'Vrai',
   essais: ['Crèmes anti-âge'], resultat: "Je n'ai vu aucune différence",
-  habitude: ['Je fume'], test_miroir: 'Rien de particulier',
+  habitude: ['Je fume, je bois à la paille ou je vapote'], test_miroir: 'Rien de particulier',
   peau_epaisseur: 'Normale', peau_reaction: 'Rien de particulier',
   connais: "J'ai vu des vidéos", envie: 'Retrouver confiance en moi', temps: '10 minutes',
 }
@@ -124,7 +124,8 @@ test('froides v2 : 32 écrans dont 15 questions, 6 vrai/faux, enseignement', asy
   assert.equal(resolve(pb.title, { zone: 'Mes joues' }), "Sur tes joues, qu'est-ce qui te gêne le plus ?")
   assert.equal(preoccupationFor('Mon front', 'Rides au-dessus du sourcil', PROBLEMES_FROIDES), "Rides d'expression")
   const e7 = QUIZ_FROIDES.find((s) => s.id === 'e7')
-  assert.match(resolve(e7.body, { resultat: "Je n'ai encore rien commencé" }), /Tant mieux/)
+  assert.equal(e7.body, undefined)
+  assert.match(e7.lead, /jusqu'au muscle/)
   const e10 = QUIZ_FROIDES.find((s) => s.id === 'e10')
   assert.match(resolve(e10.body, { zone: 'Mon ovale' }), /pour ton ovale\./)
 })
