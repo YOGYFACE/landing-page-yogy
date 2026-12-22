@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { clearQuizProgress, loadQuizProgress, saveQuizProgress, sendQuizProgress } from "../lib/janvier-quiz-progress.js";
 import { captureEvent } from "../lib/analytics";
 import { isValidEmail } from "../lib/stripe-checkout";
 import {
@@ -101,12 +102,16 @@ function ImageOptionButton({ label, src, selected, onClick }) {
 
 /**
  * Quiz plein écran. `lead` : email, prenom, phone, airtableRecordID de l'URL.
- * Envoi unique à la fin (réponses + photo + contact) vers /api/janvier/quiz.
+ * Réponses gardées dans le navigateur (reprise après fermeture) et envoyées au
+ * serveur au fil de l'eau (/api/janvier/quiz/progress, Statut « En cours »).
+ * Envoi final (réponses + photo + contact) vers /api/janvier/quiz.
  */
 export default function JanvierQuiz({ variant = "chaudes", lead = {}, onClose }) {
   const steps = QUIZ_VARIANTS[variant];
-  const [answers, setAnswers] = useState({});
-  const [index, setIndex] = useState(0);
+  const [initial] = useState(() => loadQuizProgress(variant));
+  const sessionId = initial.sessionId;
+  const [answers, setAnswers] = useState(initial.answers);
+  const [index, setIndex] = useState(initial.index);
   const [photo, setPhoto] = useState(null);
   const [photoError, setPhotoError] = useState("");
   const [contact, setContact] = useState({
@@ -114,7 +119,7 @@ export default function JanvierQuiz({ variant = "chaudes", lead = {}, onClose })
     email: lead.email || "",
     phone: lead.phone || "",
   });
-  const [status, setStatus] = useState("quiz"); // quiz | contact | sending | done
+  const [status, setStatus] = useState(initial.status); // quiz | contact | sending | done
   const [error, setError] = useState("");
   const advanceTimer = useRef(null);
 
@@ -135,6 +140,49 @@ export default function JanvierQuiz({ variant = "chaudes", lead = {}, onClose })
       clearTimeout(advanceTimer.current);
     };
   }, [variant]);
+
+  // Navigateur : à chaque réponse ou écran.
+  useEffect(() => {
+    if (status === "quiz" || status === "contact") saveQuizProgress(variant, { sessionId, answers, index, status });
+  }, [variant, sessionId, answers, index, status]);
+
+  // Serveur : quelques secondes après la dernière réponse, et à la fermeture de la page.
+  const pendingSync = useRef(null);
+  const syncTimer = useRef(null);
+  useEffect(() => {
+    const email = (lead.email || contact.email || "").trim();
+    if (status === "done" || !Object.keys(answers).length) return;
+    if (!lead.airtableRecordID && !isValidEmail(email)) return;
+    pendingSync.current = {
+      sessionId,
+      segment: variant,
+      airtableRecordID: lead.airtableRecordID || "",
+      email,
+      prenom: (lead.prenom || contact.prenom || "").trim(),
+      answers,
+    };
+    clearTimeout(syncTimer.current);
+    syncTimer.current = setTimeout(() => {
+      if (pendingSync.current) sendQuizProgress(pendingSync.current);
+      pendingSync.current = null;
+    }, 2500);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [answers]);
+  useEffect(() => {
+    const flush = (e) => {
+      if (e.type === "visibilitychange" && document.visibilityState !== "hidden") return;
+      clearTimeout(syncTimer.current);
+      if (pendingSync.current) sendQuizProgress(pendingSync.current, { beacon: true });
+      pendingSync.current = null;
+    };
+    window.addEventListener("pagehide", flush);
+    document.addEventListener("visibilitychange", flush);
+    return () => {
+      window.removeEventListener("pagehide", flush);
+      document.removeEventListener("visibilitychange", flush);
+      clearTimeout(syncTimer.current);
+    };
+  }, []);
 
   const next = () => {
     clearTimeout(advanceTimer.current);
@@ -208,6 +256,7 @@ export default function JanvierQuiz({ variant = "chaudes", lead = {}, onClose })
           prenom: contact.prenom.trim(),
           phone: contact.phone.trim(),
           airtableRecordID: lead.airtableRecordID || "",
+          sessionId,
           answers,
           ...(photo ? { photo: { type: photo.type, data: photo.data } } : {}),
         }),
@@ -215,6 +264,9 @@ export default function JanvierQuiz({ variant = "chaudes", lead = {}, onClose })
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || "envoi");
       captureEvent("janv_quiz_done", { variant, photo: !!photo });
+      clearTimeout(syncTimer.current);
+      pendingSync.current = null;
+      clearQuizProgress(variant);
       setStatus("done");
     } catch (err) {
       setError(
@@ -389,7 +441,7 @@ export default function JanvierQuiz({ variant = "chaudes", lead = {}, onClose })
                   </label>
                   {photoError && <p className="mt-3 text-[13px] text-[#a02c3c]">{photoError}</p>}
                   <p className="mt-4 text-[12px] text-[#3F0A1F]/55">
-                    Ta photo reste privée : seules Laury et son équipe la voient.
+                    Ta photo reste privée : elle ne sera jamais utilisée ailleurs que pour te faire mon retour vidéo.
                   </p>
                 </div>
                 <button type="button" onClick={next} disabled={!photo} className={`mt-5 w-full ${primaryBtn}`} style={{ background: JV.or, color: JV.nuit }}>
