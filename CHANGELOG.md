@@ -2,6 +2,10 @@
 
 ## 2026-12-22
 
+### ✨ Added
+
+- Quiz de Noël : réponses gardées dans le navigateur (reprise après fermeture) et envoyées dans Airtable au fil de l'eau (ligne « Launch Xmas » en Statut « En cours », Progression « 8/15 », complétée à l'envoi final). Tous les appels Airtable du quiz passent par une file (4 req/s max, pause 30 s sur un 429, envoi final prioritaire).
+
 ### 🔧 Changed
 
 - Quiz : mention sous la photo « Ta photo reste privée : elle ne sera jamais utilisée ailleurs que pour te faire mon retour vidéo. » (Marin).

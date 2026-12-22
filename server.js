@@ -37,7 +37,17 @@ import { handleReplayYoutube } from './lib/replay-youtube.js'
 import { findStudioWebinarId, studioWebinarName } from './lib/atelier-webinar.js'
 import { pushAtelierAc } from './lib/ac-atelier.js'
 import { pushJanvierVip } from './lib/ac-janvier.js'
-import { logQuiz, parseQuizBody, parseVisitBody, saveQuiz, trackVisit } from './lib/janvier-quiz-server.js'
+import {
+  createProgressStore,
+  logQuiz,
+  parseProgressBody,
+  parseQuizBody,
+  parseVisitBody,
+  saveQuiz,
+  trackVisit,
+} from './lib/janvier-quiz-server.js'
+import { PRIORITY, airtableLimiter } from './lib/airtable-limiter.js'
+
 import { maskEmail, opsEvent, opsSnapshot, opsSubscribe } from './lib/ops-log.js'
 import { opsPageHtml } from './lib/ops-page.js'
 import {
@@ -73,6 +83,16 @@ app.use(
 // Webhook Stripe : body brut pour la signature (AVANT express.json).
 app.post('/api/stripe/webhook', express.raw({ type: 'application/json' }), handleStripeWebhook)
 
+// Base Airtable du quiz janvier. Tous les appels passent par la file (4 req/s max).
+const JANV_AT = {
+  pat: process.env.AIRTABLE_PAT,
+  baseId: process.env.AIRTABLE_ATELIER_BASE_ID || 'appSz9eVZWu6PoA2A',
+  tableId: process.env.AIRTABLE_ATELIER_TABLE_ID || 'tblgeGEVgkZnDxwfR',
+  launchTableId: process.env.AIRTABLE_LAUNCH_TABLE_ID || undefined,
+}
+const janvFetch = (priority) => airtableLimiter.limitedFetch((...a) => globalThis.fetch(...a), priority)
+const janvProgress = createProgressStore({ ...JANV_AT, fetch: janvFetch(PRIORITY.progress) })
+
 // Quiz du tirage (/quizz-de-noel-c|f) : body plus gros pour la photo facultative.
 // Déclaré AVANT express.json global (32 kb), sinon 413 avec photo.
 app.post('/api/janvier/quiz', express.json({ limit: '7mb' }), async (req, res) => {
@@ -84,12 +104,7 @@ app.post('/api/janvier/quiz', express.json({ limit: '7mb' }), async (req, res) =
   // Tag AC (liste VIP + source quiz) en parallèle : le quiz ne bloque pas dessus.
   pushJanvierVip({ email: q.email, prenom: q.prenom, source: 'quiz' }).catch(() => {})
   try {
-    const out = await saveQuiz(q, {
-      pat: process.env.AIRTABLE_PAT,
-      baseId: process.env.AIRTABLE_ATELIER_BASE_ID || 'appSz9eVZWu6PoA2A',
-      tableId: process.env.AIRTABLE_ATELIER_TABLE_ID || 'tblgeGEVgkZnDxwfR',
-      launchTableId: process.env.AIRTABLE_LAUNCH_TABLE_ID || undefined,
-    })
+    const out = await saveQuiz(q, { ...JANV_AT, fetch: janvFetch(PRIORITY.submit), progress: janvProgress })
     logQuiz(true, `${q.variant}${out.photo ? ' + photo' : ''}`, q.email)
     return res.json({ ok: true })
   } catch (e) {
@@ -108,11 +123,25 @@ app.post('/api/janvier/visit', (req, res) => {
   const v = parseVisitBody(req.body || {})
   res.status(204).end()
   if (!v.ok) return
-  trackVisit(v, {
-    pat: process.env.AIRTABLE_PAT,
-    baseId: process.env.AIRTABLE_ATELIER_BASE_ID || 'appSz9eVZWu6PoA2A',
-    tableId: process.env.AIRTABLE_ATELIER_TABLE_ID || 'tblgeGEVgkZnDxwfR',
-  }).catch((e) => console.error('visite quiz janvier:', v.recordId, e.message || e))
+  trackVisit(v, { ...JANV_AT, fetch: janvFetch(PRIORITY.visit) }).catch((e) =>
+    console.error('visite quiz janvier:', v.recordId, e.message || e),
+  )
+})
+
+// Sauvegarde du quiz au fil de l'eau : réponse immédiate, écriture groupée en
+// arrière-plan (createProgressStore). sendBeacon envoie en text/plain.
+app.post('/api/janvier/quiz/progress', express.text({ type: 'text/plain', limit: '32kb' }), (req, res) => {
+  let body = req.body
+  if (typeof body === 'string') {
+    try {
+      body = JSON.parse(body)
+    } catch {
+      body = {}
+    }
+  }
+  const p = parseProgressBody(body || {})
+  res.status(204).end()
+  if (p.ok && JANV_AT.pat) janvProgress.push(p)
 })
 
 // Empêche l'indexation du domaine technique Railway (évite le contenu dupliqué
