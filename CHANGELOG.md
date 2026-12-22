@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-22
+
+### ✨ Added
+
+- Quiz de Noël (chaudes et froides) : ligne « Pourquoi je te demande ça » sous chaque question (textes validés par Marin). Options compactes resserrées pour rester sans scroll.
+
 ## 2026-12-21
 
 ### 🐛 Fixed

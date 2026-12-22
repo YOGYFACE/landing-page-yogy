@@ -195,7 +195,6 @@ export const QUIZ_CHAUDES = [
     id: 'precautions',
     type: 'multi',
     title: 'Une de ces situations te concerne ?',
-    hint: 'Pour adapter ou retirer certains exercices, en toute sécurité.',
     options: [
       'Injections ou Botox depuis moins de 3 mois',
       'Opération du visage depuis moins de 6 mois',
@@ -502,6 +501,36 @@ export const QUIZ_FROIDES = [
   byId('photo'),
   { id: 'e11', type: 'loader', title: 'Je prépare', accent: 'ta lecture visage…', arch: '/laury-hero.webp', note: 'Zone · habitudes · peau', ms: 2600 },
 ]
+
+/** Ligne « Pourquoi je te demande ça » sous chaque question (validée par Marin le 22/12). */
+const PEAU = "Une peau fine marque plus vite : il ne faut pas utiliser les mêmes gestes ni la même pression selon ta peau."
+const HABITUDES = "Certaines habitudes marquent toujours le même endroit. Les connaître me permet d'agir sur la cause, pas seulement sur la ride."
+const NIVEAU = 'Pour partir de ton niveau : ni trop simple, ni trop technique dès le départ.'
+export const WHY = {
+  zone: "C'est la zone sur laquelle je construirai ta routine en priorité.",
+  probleme: 'Chaque ride de ton visage peut venir de muscles différents.',
+  age: "Peau et muscles changent avec les années : ton âge m'aide à doser l'intensité et le rythme de tes exercices.",
+  peau_epaisseur: PEAU,
+  temps: 'Une routine qui ne rentre pas dans ta journée ne tient pas. Je cale ton programme sur le temps que tu as vraiment.',
+  peau_reaction: "Pour choisir des gestes et des massages qui respectent ta peau, sans l'irriter ni l'assécher.",
+  tensions: "Les tensions crispent les muscles du visage et creusent les rides d'expression : c'est ce que nous devons détendre en premier.",
+  habitudes: HABITUDES,
+  habitude: HABITUDES,
+  moment: 'Le matin, on réveille et on tonifie. Le soir, on détend. Je place chaque exercice au bon moment.',
+  niveau: NIVEAU,
+  connais: NIVEAU,
+  precautions: 'Pour ta sécurité : certains exercices sont à adapter ou à éviter dans ces situations.',
+  objectif: "Ton objectif fixe la priorité de ton programme, et c'est ce qu'on suivra semaine après semaine.",
+  priorite_laury: "C'est ton espace : ce que tu écris ici oriente ton retour en priorité.",
+  priorite: "C'est ton espace : ce que tu écris ici oriente ton retour en priorité.",
+  photo: 'Une photo me montre ce que les mots ne disent pas : les asymétries, les zones crispées, la position des traits.',
+  depuis: "Une marque récente ne se travaille pas comme une marque installée depuis des années : ça m'aide à doser ton programme.",
+  essais: "Pour ne pas te refaire ce qui n'a pas marché, et tenir compte de ce que tu fais déjà.",
+  resultat: 'Pour comprendre ce qui a coincé, et construire une routine qui évite le même piège.',
+  test_miroir: "Une mâchoire crispée tire sur l'ovale et le bas du visage. Si c'est ton cas, on commence par la relâcher.",
+  envie: "C'est ce qui te fera tenir dans le temps. Je cale les étapes de ton programme dessus.",
+}
+for (const s of [...QUIZ_CHAUDES, ...QUIZ_FROIDES]) if (WHY[s.id]) s.why = WHY[s.id]
 
 export const QUIZ_VARIANTS = { chaudes: QUIZ_CHAUDES, froides: QUIZ_FROIDES }
 

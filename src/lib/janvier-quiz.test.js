@@ -202,3 +202,9 @@ test('habitudes (froides) : multi, 3 max, « Aucune » exclusive', async () => {
   const { answers } = sanitizeAnswers({ habitude: h.options.slice(0, 5) }, QUIZ_FROIDES)
   assert.equal(answers.habitude.length, 3)
 })
+
+test('chaque question des deux quiz a sa ligne « pourquoi »', async () => {
+  const { QUIZ_CHAUDES, QUIZ_FROIDES } = await import('./janvier-quiz.js')
+  const q = (s) => ['single', 'multi', 'text', 'photo'].includes(s.type)
+  for (const s of [...QUIZ_CHAUDES, ...QUIZ_FROIDES].filter(q)) assert.ok(s.why, s.id)
+})

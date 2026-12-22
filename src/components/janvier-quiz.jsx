@@ -45,7 +45,7 @@ function OptionButton({ label, selected, onClick, multi, compact, dimmed }) {
       onClick={onClick}
       aria-pressed={selected}
       className={`w-full flex items-center gap-3 rounded-2xl text-left transition ${
-        compact ? "px-4 py-1.5 text-[13.5px] leading-snug md:py-2 md:text-[15px]" : "px-5 py-3 md:py-3.5 text-[15px] md:text-[16px]"
+        compact ? "px-4 py-1 text-[13.5px] leading-snug md:py-1.5 md:text-[15px]" : "px-5 py-3 md:py-3.5 text-[15px] md:text-[16px]"
       } ${dimmed ? "opacity-45" : ""} ${
         selected
           ? "bg-white text-[#3F0A1F] font-semibold ring-2 ring-[#D1A256] shadow-[0_10px_24px_rgba(0,0,0,0.25)]"
@@ -294,7 +294,15 @@ export default function JanvierQuiz({ variant = "chaudes", lead = {}, onClose })
             <h2 className="mt-2 font-display font-black tracking-tight text-[clamp(1.45rem,5vw,2.2rem)] leading-[1.05]">
               {fr(resolve(step.title, answers))}
             </h2>
-            {step.hint && <p className="mt-1.5 text-white/65 text-[14px] leading-snug">{step.hint}</p>}
+            {step.why && (
+              <p className="mt-2 text-[13px] md:text-[14px] leading-snug text-white/80">
+                <span className="font-semibold" style={{ color: JV.orClair }}>
+                  Pourquoi je te demande ça ·{" "}
+                </span>
+                {step.why}
+              </p>
+            )}
+            {step.hint && <p className="mt-1 text-white/65 text-[13px] leading-snug">{step.hint}</p>}
 
             {step.type === "single" && (
               <div
@@ -317,7 +325,7 @@ export default function JanvierQuiz({ variant = "chaudes", lead = {}, onClose })
 
             {step.type === "multi" && (
               <>
-                <div className={`mt-4 ${step.compact ? "space-y-1.5" : "space-y-2"}`}>
+                <div className={`${step.compact ? "mt-3" : "mt-4"} ${step.compact ? "space-y-1.5" : "space-y-2"}`}>
                   {options.map((o) => {
                     const sel = (value || []).includes(o);
                     const full = step.max && (value || []).filter((x) => x !== step.exclusive).length >= step.max;
