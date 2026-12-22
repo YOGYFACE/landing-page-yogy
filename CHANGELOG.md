@@ -1,5 +1,7 @@
 # Changelog
 
+## 22/12/2026 · Quiz : ligne « Pourquoi je te demande ça » sous chaque question (textes validés par Marin), options compactes resserrées pour rester sans scroll.
+
 ## 2026-12-21
 
 ### 🐛 Fixed
