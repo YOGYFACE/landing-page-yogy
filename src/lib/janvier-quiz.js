@@ -244,6 +244,8 @@ export const QUIZ_CHAUDES = [
 const byId = (id) => QUIZ_CHAUDES.find((s) => s.id === id)
 
 const BA = (n) => `/ba-${String(n).padStart(2, '0')}.webp`
+/** Avant / après d'une cliente, mois 0 → mois 5 (photo envoyée par Marin le 22/12). */
+const AVAP_MOIS5 = '/quiz-janvier/avap-mois5.webp'
 
 /** Phrase d'E7 selon la réponse « Et ça a donné quoi ? ». */
 const POURQUOI_RESULTAT = {
@@ -279,7 +281,7 @@ export const QUIZ_FROIDES = [
     eyebrow: 'Cadeau de Noël',
     title: 'Ta lecture visage,',
     accent: 'offerte pour Noël.',
-    beforeAfter: { src: BA(4), before: "Aujourd'hui", after: 'Après 28 jours' },
+    beforeAfter: { src: AVAP_MOIS5, before: 'Avant', after: 'Après 5 mois' },
     loader: 'Je prépare tes questions…',
     note: "Résultats individuels, ils varient d'une personne à l'autre.",
     cta: 'Commencer',
@@ -289,7 +291,7 @@ export const QUIZ_FROIDES = [
     type: 'info',
     title: 'Elles ont déjà commencé',
     accent: 'leur pratique avec moi.',
-    gallery: [1, 2, 3, 5, 6, 7].map(BA),
+    gallery: [AVAP_MOIS5, ...[1, 2, 3, 5, 6, 7].map(BA)],
     galleryNote: 'Glisse pour voir les autres · résultats individuels',
     study: [
       'Prouvé scientifiquement.',

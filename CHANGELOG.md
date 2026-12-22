@@ -2,6 +2,10 @@
 
 ## 2026-12-22
 
+### 🔧 Changed
+
+- Quiz froides : nouvel avant/après (mois 0 → mois 5) sur l'écran de chargement et en premier dans le slider de l'écran suivant.
+
 ### ✨ Added
 
 - Quiz de Noël : réponses gardées dans le navigateur (reprise après fermeture) et envoyées dans Airtable au fil de l'eau (ligne « Launch Xmas » en Statut « En cours », Progression « 8/15 », complétée à l'envoi final). Tous les appels Airtable du quiz passent par une file (4 req/s max, pause 30 s sur un 429, envoi final prioritaire).
