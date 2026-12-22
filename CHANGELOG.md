@@ -4,6 +4,10 @@
 
 ### 🔧 Changed
 
+- Quiz froides (retours de Marin) : images jumelles et 4 couches affichées en entier ; écran « C'est normal, et ce n'est pas de ta faute. » simplifié ; option « Yoga du visage » retirée de « Qu'as-tu déjà essayé » ; habitudes sans gouttière ni mâche d'un côté, « Je fume, je bois à la paille ou je vapote » ; mention « Résultats individuels, ils varient. » retirée de l'écran diagnostic.
+
+### 🔧 Changed
+
 - Quiz froides : nouvel avant/après (mois 0 → mois 5) sur l'écran de chargement et en premier dans le slider de l'écran suivant.
 
 ### ✨ Added
