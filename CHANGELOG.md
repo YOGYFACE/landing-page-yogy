@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-23
+
+### ✨ Added
+
+- Page cadeau autonome `/bonne-mine-noel` (« 3 astuces pour avoir bonne mine à Noël », emails de Noël) : un seul fichier statique `public/bonne-mine-noel.html`, hors menu, hors sitemap, `noindex`. Mesure des visites dans le fichier lui-même (la page ne passe pas par `Layout`) : DataFast sans cookie par défaut, DataFast avec cookies + pixel Meta si `yf_consent` vaut déjà `granted` ; pas de bandeau, pas de PostHog. Objectif DataFast `video_bonne_mine_lecture` au lancement de la vidéo. Emplacement vidéo provisoire : renseigner `VIDEO` (YouTube ou mp4) en bas du fichier quand la vidéo sera prête. Ajoutée à la demande de Josias.
+
 ## 2026-12-22
 - Quiz : les avant/après du carrousel s’affichent en entier (plus de recadrage).
 
