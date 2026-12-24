@@ -751,7 +751,7 @@ app.post('/api/janvier/vip', async (req, res) => {
   }
 })
 
-/** .ics atelier Studio (mardi 20h Paris) — Apple / clients natifs. */
+/** .ics atelier Studio (prochain live 20h Paris) — Apple / clients natifs. */
 app.get('/api/calendar/atelier', (_req, res) => {
   try {
     const ics = buildStudioIcs()

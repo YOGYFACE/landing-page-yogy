@@ -2,6 +2,10 @@
 
 ## 2026-12-24
 
+### 🔧 Changed
+
+- **Live atelier** : le prochain live est le mercredi 30 décembre 2026 à 20h (Paris), à la place du mardi 29. Pages tunnel, calendrier / `.ics`, et lien Airtable du webi. Après 20h le 30, retour au mardi suivant.
+
 ### ✨ Added
 
 - Page `/bonne-mine-noel` : vidéo de la routine branchée (`public/videos/bonne-mine-noel.mp4`, 3 min 33, format vertical, 26 Mo) avec sa vignette (`public/videos/bonne-mine-noel.jpg`). Ajoutée à la demande de Josias.

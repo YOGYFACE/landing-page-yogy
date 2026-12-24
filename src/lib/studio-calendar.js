@@ -1,5 +1,6 @@
 /**
  * Créneau atelier Studio : prochain mardi 20h–21h30 Europe/Paris.
+ * Exception : le mardi 29/12/2026 est décalé au mercredi 30/12/2026.
  * Liens Google / Outlook / Office + corps .ics (Apple).
  * Module sans deps browser — importable depuis server.js.
  */
@@ -35,6 +36,19 @@ function parisParts(date) {
   }
 }
 
+/** Mardi 29/12/2026 → mercredi 30/12/2026. Ensuite on reprend les mardis. */
+const LIVE_SHIFT_FROM = '2026-12-29'
+const LIVE_SHIFT_TO = '2026-12-30'
+
+function ymdOf(p) {
+  return `${p.year}-${pad(p.month)}-${pad(p.day)}`
+}
+
+function partsFromYmd(ymd) {
+  const [y, m, d] = ymd.split('-').map(Number)
+  return { y, m, d, ymd, target: new Date(Date.UTC(y, m - 1, d, 12)) }
+}
+
 /** Même règle que nextTuesdayLiveLabel (après 20h le mardi → +7). */
 export function nextTuesdayLiveParts(now = new Date()) {
   const p = parisParts(now)
@@ -47,6 +61,38 @@ export function nextTuesdayLiveParts(now = new Date()) {
   return { y, m, d, ymd: `${y}-${pad(m)}-${pad(d)}`, target }
 }
 
+/**
+ * Prochain live affiché / calendrier.
+ * Après 20h le jour J → créneau suivant. Le 30/12 reste le live jusqu’à 20h.
+ */
+export function nextStudioLiveParts(now = new Date()) {
+  const p = parisParts(now)
+  const today = ymdOf(p)
+  const tue = nextTuesdayLiveParts(now)
+  const inShiftWindow =
+    today < LIVE_SHIFT_TO || (today === LIVE_SHIFT_TO && p.hour < 20)
+  if (
+    inShiftWindow &&
+    (tue.ymd === LIVE_SHIFT_FROM || today === LIVE_SHIFT_FROM || today === LIVE_SHIFT_TO)
+  ) {
+    return partsFromYmd(LIVE_SHIFT_TO)
+  }
+  return tue
+}
+
+/**
+ * Date Airtable du webi : le jour J reste lié toute la journée (pas de bascule à 20h).
+ */
+export function nextStudioWebinarYmd(now = new Date()) {
+  const p = parisParts(now)
+  const today = ymdOf(p)
+  if (today === LIVE_SHIFT_TO) return LIVE_SHIFT_TO
+  const add = (2 - p.weekday + 7) % 7
+  const target = new Date(Date.UTC(p.year, p.month - 1, p.day + add, 12))
+  const ymd = `${target.getUTCFullYear()}-${pad(target.getUTCMonth() + 1)}-${pad(target.getUTCDate())}`
+  return ymd === LIVE_SHIFT_FROM ? LIVE_SHIFT_TO : ymd
+}
+
 function escapeIcs(value) {
   return String(value)
     .replace(/\\/g, '\\\\')
@@ -56,7 +102,7 @@ function escapeIcs(value) {
 }
 
 export function nextStudioCalendarEvent(now = new Date()) {
-  const { y, m, d } = nextTuesdayLiveParts(now)
+  const { y, m, d } = nextStudioLiveParts(now)
   const day = `${y}${pad(m)}${pad(d)}`
   return {
     // Affichage page : `${title} · ${calNote}` → « Atelier YoGyFace · live · 90 minutes… »

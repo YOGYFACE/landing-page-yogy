@@ -7,6 +7,9 @@ import { captureEvent } from './analytics'
 import { readAttribution } from './attribution'
 import { fireAtelierLead } from './meta-pixel'
 import { isValidEmail, rememberPrefillEmail } from './stripe-checkout'
+import { nextStudioLiveParts } from './studio-calendar'
+
+export { nextTuesdayLiveParts, nextStudioLiveParts } from './studio-calendar'
 
 export const FUNNEL_PATHS = [
   '/atelier-gratuit',
@@ -53,61 +56,26 @@ export function legalTo(path, fromFunnel) {
 export const WHATSAPP_GROUP = 'https://go.yogyface.fr/whatsapp-group'
 /** Appli pré-webi. Ce n'est pas la salle du live. */
 export const WEBI_URL = 'https://atelier.yogyface.fr'
-export const LIVE_LABEL = 'Mardi à 20h'
-
 const PARIS = 'Europe/Paris'
-const WEEKDAY = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 }
 
-/** Calendrier + heure à Paris (le live est à 20h heure FR). */
-function parisParts(date) {
-  const map = Object.fromEntries(
-    new Intl.DateTimeFormat('en-US', {
-      timeZone: PARIS,
-      weekday: 'short',
-      year: 'numeric',
-      month: 'numeric',
-      day: 'numeric',
-      hour: 'numeric',
-      minute: 'numeric',
-      hourCycle: 'h23',
-    })
-      .formatToParts(date)
-      .map((p) => [p.type, p.value]),
-  )
-  return {
-    year: +map.year,
-    month: +map.month,
-    day: +map.day,
-    hour: +map.hour,
-    minute: +map.minute,
-    weekday: WEEKDAY[map.weekday],
-  }
+/** Placeholder SSG (sans date) : le jour du prochain live, hydraté ensuite. */
+function liveWeekdayLabel(now = new Date()) {
+  const { target } = nextStudioLiveParts(now)
+  const weekday = new Intl.DateTimeFormat('fr-FR', {
+    timeZone: PARIS,
+    weekday: 'long',
+  }).format(target)
+  return `${weekday.charAt(0).toUpperCase()}${weekday.slice(1)} à 20h`
 }
 
-/** Prochain mardi live (YMD + Date UTC noon) — après 20h Paris le mardi → +7. */
-export function nextTuesdayLiveParts(now = new Date()) {
-  const p = parisParts(now)
-  let add = (2 - p.weekday + 7) % 7
-  if (add === 0 && p.hour >= 20) add = 7
-  const target = new Date(Date.UTC(p.year, p.month - 1, p.day + add, 12))
-  const y = target.getUTCFullYear()
-  const m = target.getUTCMonth() + 1
-  const d = target.getUTCDate()
-  return {
-    y,
-    m,
-    d,
-    ymd: `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`,
-    target,
-  }
-}
+export const LIVE_LABEL = liveWeekdayLabel()
 
 /**
- * Prochain mardi 20h (Paris). Dès que ce créneau est passé → mardi suivant.
- * Ex. « Mardi 13 octobre à 20h »
+ * Prochain live 20h (Paris). Dès que ce créneau est passé → suivant.
+ * Ex. « Mercredi 30 décembre à 20h »
  */
 export function nextTuesdayLiveLabel(now = new Date()) {
-  const { target } = nextTuesdayLiveParts(now)
+  const { target } = nextStudioLiveParts(now)
   const date = new Intl.DateTimeFormat('fr-FR', {
     timeZone: PARIS,
     weekday: 'long',
