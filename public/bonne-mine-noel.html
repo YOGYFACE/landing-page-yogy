@@ -85,7 +85,7 @@
 
   /* Vidéo */
   .video { position: relative; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: var(--bordeaux); }
-  .video.verticale { aspect-ratio: 9 / 16; max-width: 360px; }
+  .video.verticale { aspect-ratio: 9 / 16; max-width: 360px; margin: 0 auto; }
   .video iframe, .video video, .video .affiche { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
   .video .affiche { object-fit: cover; }
   .video button { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: pointer; }
@@ -129,7 +129,7 @@
   <!--
     VIDÉO : pour la brancher, renseigner UNE des deux lignes dans le script en bas de page :
       youtube : identifiant de la vidéo YouTube (les 11 caractères après « v= » ou « youtu.be/ »)
-      mp4     : adresse complète d'un fichier .mp4
+      mp4     : adresse d'un fichier .mp4 (affiche : image montrée avant la lecture)
     Vidéo filmée en hauteur (format téléphone) : passer verticale à true.
     Tant que les deux sont vides, le cadre « La vidéo arrive bientôt » reste affiché.
   -->
@@ -161,7 +161,7 @@
 
 <script>
   // Réglage de la vidéo : remplir UNE des deux lignes (voir le commentaire plus haut).
-  var VIDEO = { youtube: '', mp4: '', verticale: false };
+  var VIDEO = { youtube: '', mp4: '/videos/bonne-mine-noel.mp4', affiche: '/videos/bonne-mine-noel.jpg', verticale: true };
 
   (function () {
     var bloc = document.getElementById('video');
@@ -169,7 +169,7 @@
     if (VIDEO.verticale) bloc.classList.add('verticale');
     if (VIDEO.mp4 || VIDEO.youtube) bloc.classList.remove('vide');
     if (VIDEO.mp4) {
-      bloc.innerHTML = '<video controls playsinline preload="metadata" src="' + VIDEO.mp4 + '"></video>';
+      bloc.innerHTML = '<video controls playsinline preload="metadata"' + (VIDEO.affiche ? ' poster="' + VIDEO.affiche + '"' : '') + ' src="' + VIDEO.mp4 + '"></video>';
       bloc.querySelector('video').addEventListener('play', function () { window.datafast('video_bonne_mine_lecture'); }, { once: true });
       return;
     }

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-24
+
+### ✨ Added
+
+- Page `/bonne-mine-noel` : vidéo de la routine branchée (`public/videos/bonne-mine-noel.mp4`, 3 min 33, format vertical, 26 Mo) avec sa vignette (`public/videos/bonne-mine-noel.jpg`). Ajoutée à la demande de Josias.
+
 ## 2026-12-23
 
 ### ✨ Added
