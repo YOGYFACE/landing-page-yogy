@@ -36,6 +36,7 @@ export const routes = [
       { path: 'vente-vip', lazy: page(() => import('./pages/vente-vip')) },
       { path: 'vente-10x', lazy: page(() => import('./pages/vente-10x')) },
       { path: 'vente-6x', lazy: page(() => import('./pages/vente-6x')) },
+      { path: 'vente-2x', lazy: page(() => import('./pages/vente-2x')) },
       { path: 'vente-upsell', lazy: page(() => import('./pages/vente-upsell')) },
       // Launch janvier 2027 : noindex, hors sitemap, hors nav.
       { path: 'quizz-de-noel-c', lazy: page(() => import('./pages/vip-janvier')) },

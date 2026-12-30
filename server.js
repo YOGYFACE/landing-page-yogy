@@ -164,6 +164,7 @@ const NOINDEX_PATHS = [
   '/vente-vip',
   '/vente-10x',
   '/vente-6x',
+  '/vente-2x',
   '/vente-upsell',
   '/atelier-gratuit',
   '/confirmation-inscription',
@@ -688,7 +689,7 @@ app.post('/api/vente-hit', async (req, res) => {
     })
     if (out.hid) setHidCookie(res, out.hid, req)
     const userId = out.userId || hidUserId(hid)
-    const isVente = pathName === '/vente' || pathName === '/vente-vip' || pathName === '/vente-10x' || pathName === '/vente-6x' || pathName === '/studio-janvier'
+    const isVente = pathName === '/vente' || pathName === '/vente-vip' || pathName === '/vente-10x' || pathName === '/vente-6x' || pathName === '/vente-2x' || pathName === '/studio-janvier'
     if (record && isVente && userId) {
       patchInscriptionVente(userId).catch((e) => console.error('vente-hit airtable:', e))
     }

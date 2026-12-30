@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-30
+
+### ✨ Added
+
+- **`/vente-2x`** : copie de `/vente`. Studio 359,99 € (699 € barré), paiement en **1×** ou **2 × 179,99 €**. Checkout Stripe `studio-2x` (2 mensualités). Page noindex, hors sitemap.
+
 ## 2026-12-24
 
 ### 🔧 Changed

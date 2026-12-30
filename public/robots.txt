@@ -7,6 +7,7 @@ Disallow: /vente
 Disallow: /vente-vip
 Disallow: /vente-10x
 Disallow: /vente-6x
+Disallow: /vente-2x
 Disallow: /vente-upsell
 Disallow: /atelier-gratuit
 Disallow: /confirmation-inscription

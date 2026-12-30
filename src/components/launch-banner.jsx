@@ -55,7 +55,7 @@ function Track({ items }) {
 export default function LaunchBanner() {
   const { pathname } = useLocation()
   const vip = pathname === '/vente-vip'
-  const vente = pathname === '/vente' || pathname === '/vente-6x' || pathname === '/vente-lecture'
+  const vente = pathname === '/vente' || pathname === '/vente-6x' || pathname === '/vente-2x' || pathname === '/vente-lecture'
   const items = vip ? VIP_ITEMS : vente ? PUBLIC_ITEMS : HOME_ITEMS
   const vipClosed = vip && !VIP_SALES_OPEN
   const studioClosed = vente && !STUDIO_SALES_OPEN

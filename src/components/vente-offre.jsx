@@ -34,6 +34,7 @@ import FunnelFooter from "./funnel-footer";
  * variant "public" → offre classique
  * variant "dix"   → Studio 359,99 €, 10× / 6× / 1× (/vente-10x)
  * variant "six"   → Studio 359,99 €, 1× / 4× / 6 × 59,99 € (/vente-6x)
+ * variant "deux"  → Studio 359,99 €, 1× / 2 × 179,99 € (/vente-2x)
  * lecture        → copie /vente-lecture : mêmes prix, texte tiré des query du quiz
  */
 const OFFERS = {
@@ -92,6 +93,15 @@ const OFFERS = {
       { plan: "studio-4x", times: 4, amount: "89,99" },
       { plan: "studio-once", label: "Payer 359,99 € en 1 fois" },
     ],
+  },
+  // Même page que /vente : CTA 1× en premier, puis 2 mensualités.
+  deux: {
+    once: {
+      plan: "studio-once",
+      price: "359,99",
+      was: 699,
+    },
+    installments: [{ plan: "studio-2x", times: 2, amount: "179,99" }],
   },
 };
 
@@ -550,18 +560,19 @@ function PayCta({
 }
 
 /**
- * @param {{ variant: 'vip' | 'public' | 'dix' | 'six', lecture?: boolean }} props
+ * @param {{ variant: 'vip' | 'public' | 'dix' | 'six' | 'deux', lecture?: boolean }} props
  */
 export default function VenteOffre({ variant, lecture = false }) {
   const isVip = variant === "vip";
   const isDix = variant === "dix";
   const isSix = variant === "six";
+  const isDeux = variant === "deux";
   const isPublic = variant === "public";
   const vipClosed = isVip && !VIP_SALES_OPEN;
   const studioClosed = !isVip && !STUDIO_SALES_OPEN;
   const salesClosed = vipClosed || studioClosed;
-  // Même polish UX que /vente-10x (CTA vert, hero allégé).
-  const studioLite = isDix || isPublic;
+  // Même polish UX que /vente-10x (CTA vert, hero allégé). /vente-2x = copie /vente.
+  const studioLite = isDix || isPublic || isDeux;
   const path = lecture
     ? "/vente-lecture"
     : isVip
@@ -570,7 +581,9 @@ export default function VenteOffre({ variant, lecture = false }) {
         ? "/vente-10x"
         : isSix
           ? "/vente-6x"
-          : "/vente";
+          : isDeux
+            ? "/vente-2x"
+            : "/vente";
   const offer = OFFERS[variant];
   // /vente-lecture : on ancre le prix sur 6 × 59,99 € (même total Studio).
   const joinLabel = lecture
@@ -727,7 +740,9 @@ export default function VenteOffre({ variant, lecture = false }) {
                 ? "YoGyFace Studio, 10 × 35,99 €"
                 : isSix
                   ? "YoGyFace Studio, 6 × 59,99 €"
-                  : lecture
+                  : isDeux
+                    ? "YoGyFace Studio, 2 × 179,99 €"
+                    : lecture
                 ? "YoGyFace Studio, ta lecture"
                 : "YoGyFace Studio, Programme"
         }
@@ -744,7 +759,9 @@ export default function VenteOffre({ variant, lecture = false }) {
                 ? "Programme YoGyFace Studio : 359,99 € en 1×, 6 × 59,99 € ou 10 × 35,99 €. Fermeture à minuit."
                 : isSix
                   ? "Programme YoGyFace Studio : 359,99 € en 1×, 4 × 89,99 € ou 6 × 59,99 €."
-                  : "Programme YoGyFace Studio : 359,99 € en 1×, 4 × 89,99 € ou 6 × 59,99 €."
+                  : isDeux
+                    ? "Programme YoGyFace Studio : 359,99 € en 1× ou 2 × 179,99 €."
+                    : "Programme YoGyFace Studio : 359,99 € en 1×, 4 × 89,99 € ou 6 × 59,99 €."
         }
         path={path}
         noindex
@@ -1010,9 +1027,11 @@ export default function VenteOffre({ variant, lecture = false }) {
                     "12h de coaching · 6 mois d'accompagnement",
                     ...(isDix
                       ? ["Paiement en 1×, 6× ou 10 × 35,99 €"]
-                      : lecture
-                        ? ["Paiement en 6 × 59,99 €, 4× ou 1 fois"]
-                        : ["Paiement en 1×, 4× ou 6 × 59,99 €"]),
+                      : isDeux
+                        ? ["Paiement en 1× ou 2 × 179,99 €"]
+                        : lecture
+                          ? ["Paiement en 6 × 59,99 €, 4× ou 1 fois"]
+                          : ["Paiement en 1×, 4× ou 6 × 59,99 €"]),
                   ].map((l) => (
                     <li
                       key={l}

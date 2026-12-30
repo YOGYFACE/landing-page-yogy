@@ -78,6 +78,7 @@ export default function Layout() {
     pathname === '/vente-lecture' ||
     pathname === '/vente-vip' ||
     pathname === '/vente-6x' ||
+    pathname === '/vente-2x' ||
     pathname === '/vente-10x' ||
     isFunnelChrome(pathname, search) ||
     (isWaitlistPath(pathname) && !WAITLIST_OPEN)
@@ -240,6 +241,7 @@ export default function Layout() {
         pathname !== '/vente-vip' &&
         pathname !== '/vente-10x' &&
         pathname !== '/vente-6x' &&
+        pathname !== '/vente-2x' &&
         pathname !== '/atelier-gratuit' &&
         pathname !== '/confirmation-inscription' && (
         <CookieConsent />

@@ -10,6 +10,8 @@ export const VIP_6X_CENTS = 4999;
 /** /vente : 359,99 € en 1×, 4 × 89,99 € ou 6 × 59,99 €. */
 export const STUDIO_ONCE_CENTS = 35999;
 export const STUDIO_4X_CENTS = 8999;
+/** /vente-2x : 2 × 179,99 € (≈ 359,99 €). */
+export const STUDIO_2X_CENTS = 17999;
 /** /vente-6x : 6 × 59,99 € (≈ 359,99 €). */
 export const STUDIO_6X_CENTS = 5999;
 /** /vente-10x : 10 × 35,99 € (≈ 359,99 €). */
@@ -89,6 +91,21 @@ export const PLANS = {
       product_data: {
         name: "YoGyFace Studio",
         description: STUDIO_DESCRIPTION,
+        images: [PRODUCT_IMAGE],
+      },
+    },
+  },
+  "studio-2x": {
+    offer: "studio",
+    mode: "subscription",
+    months: 2,
+    priceData: {
+      currency: "eur",
+      unit_amount: STUDIO_2X_CENTS,
+      recurring: { interval: "month" },
+      product_data: {
+        name: "YoGyFace Studio (2 × 179,99 €)",
+        description: `${STUDIO_DESCRIPTION} · 2 mensualités`,
         images: [PRODUCT_IMAGE],
       },
     },
@@ -246,7 +263,7 @@ export const UPSELL_ENABLED = false;
 /** true = après la formule 199 € de janvier → /studio-janvier-lives (lives 1 clic). */
 export const JANV_LIVES_UPSELL_ENABLED = true;
 
-/** Studio (/vente, /vente-6x, /vente-10x) → guide. Janvier 199 € → lives. Pas VIP. */
+/** Studio (/vente, /vente-2x, /vente-6x, /vente-10x) → guide. Janvier 199 € → lives. Pas VIP. */
 export function shouldShowUpsell(plan) {
   const spec = PLANS[plan];
   if (spec?.campaign === "janv27") {
