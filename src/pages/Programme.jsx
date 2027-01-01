@@ -666,10 +666,11 @@ export default function Programme() {
             Garantie YoGyFace
           </h2>
           <p className="text-gris text-[15px] md:text-[16px] leading-relaxed mb-4">
-            Si après avoir suivi tes 6 mois de programme, tes 12h de coaching
-            collectif, pratiqué tes routines au minimum 4 fois par semaine et
-            envoyé tes photos de suivi (1, 2, 3 et 6 mois) — tu ne vois toujours
-            pas d'amélioration de ton bien-être ou de ta confiance en toi :
+            Si après avoir suivi tes 6 mois de programme, tes 12 lives (au
+            moins 2 par mois), pratiqué tes routines 5 fois par semaine les 3
+            premiers mois puis au minimum 4 fois par semaine, et envoyé tes
+            photos de suivi (1, 2, 3 et 6 mois) — tu ne vois toujours pas
+            d'amélioration de ton bien-être ou de ta confiance en toi :
           </p>
           <p className="text-noir font-display font-black text-lg md:text-xl">
             Tu m'envoies un email et je te rembourse en totalité.

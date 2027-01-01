@@ -2,8 +2,8 @@ import { Link } from "react-router-dom";
 import Icon from "./Icon";
 
 const RULES = [
-  "suivi tes 12 lives",
-  "pratiqué au moins 4 fois par semaine",
+  "suivi tes 12 lives, au moins 2 par mois",
+  "pratiqué 5 fois par semaine les 3 premiers mois, puis au moins 4 fois par semaine",
   "envoyé tes 6 photos de suivi (1, 2, 3, 4, 5 et 6 mois)",
 ];
 

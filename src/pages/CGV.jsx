@@ -1,7 +1,7 @@
 import SEO from '../components/SEO'
 import { FunnelLegalBack, FunnelLegalLink } from '../components/funnel-legal-nav'
 
-/* CGV YoGyFace Studio — version du 1 octobre 2026. */
+/* CGV YoGyFace Studio — version du 1 janvier 2027. */
 
 export default function CGV() {
   return (
@@ -177,7 +177,12 @@ export default function CGV() {
                 <strong>Présenter sa demande dans les quinze (15) jours suivant la fin des six (6) mois de la période active.</strong> La demande ne peut être présentée qu'à l'issue des six (6) mois de la période active, et au plus tard dans un délai de quinze (15) jours suivant leur expiration. Passé ce délai, aucune demande au titre de la garantie commerciale n'est recevable. Le fait d'avoir suivi les trois (3) premiers mois du Programme, ou d'avoir satisfait à certaines des conditions de la garantie commerciale avant l'issue des six (6) mois, ne permet pas de solliciter un remboursement de manière anticipée.
               </li>
               <li>
-                <strong>Avoir participé aux douze (12) lives proposés pendant les six (6) mois de la période active, à raison d'au moins un (1) live par mois, avec un minimum de trois (3) inscriptions à un live FAQ.</strong> La participation aux lives doit être répartie de manière régulière sur l'intégralité des six (6) mois. Les participations ne peuvent pas être concentrées sur une période donnée afin de compenser l'absence de participation au cours d'un ou plusieurs autres mois. Lors des lives FAQ, la Cliente doit allumer sa caméra pour valider la gestuelle.
+                {/* Garantie : 2 lives minimum chaque mois, soit 12 sur 6 mois. */}
+                <strong>Avoir participé aux douze (12) lives proposés pendant les six (6) mois de la période active, à raison d'au moins deux (2) lives par mois, avec un minimum de trois (3) inscriptions à un live FAQ.</strong> La participation aux lives doit être répartie de manière régulière sur l'intégralité des six (6) mois. Les participations ne peuvent pas être concentrées sur une période donnée afin de compenser l'absence de participation au cours d'un ou plusieurs autres mois. Lors des lives FAQ, la Cliente doit allumer sa caméra pour valider la gestuelle.
+              </li>
+              <li>
+                {/* Garantie : 5 pratiques/semaine les 3 premiers mois, puis 4 minimum. */}
+                <strong>Avoir pratiqué les routines du Programme au moins cinq (5) fois par semaine pendant les trois (3) premiers mois de la période active, puis au moins quatre (4) fois par semaine pendant les trois (3) mois suivants.</strong> La pratique doit rester régulière : les séances ne peuvent pas être concentrées sur certaines semaines afin de compenser l'absence de pratique au cours d'autres semaines. Le respect de cette condition pourra être vérifié à partir des données d'activité enregistrées sur la plateforme, ainsi que des éléments demandés par le Vendeur lors de l'examen de la demande.
               </li>
               <li>
                 <strong>Avoir consulté et suivi les contenus du Programme disponibles sur la plateforme.</strong> L'activité de la Cliente sur la plateforme peut être prise en compte dans l'appréciation du respect des conditions de la garantie commerciale. La plateforme permet notamment de constater les connexions, la fréquence des accès à l'espace membre ainsi que la consultation et/ou la lecture des contenus disponibles. Ces données d'activité peuvent être utilisées afin de vérifier que la Cliente a effectivement suivi le Programme et réalisé les actions prévues.

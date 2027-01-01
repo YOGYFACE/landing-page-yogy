@@ -112,7 +112,7 @@ const FAQ = [
   ],
   [
     "Comment fonctionne la garantie ?",
-    "Elle est incluse dans la formule 299 €. Si après 6 mois, tes 12 lives, tes suivis photo et une pratique régulière tu ne vois aucune amélioration, je te rembourse, selon les conditions des CGV.",
+    "Elle est incluse dans la formule 299 €. Si après 6 mois, tes 12 lives (au moins 2 par mois), tes suivis photo et une pratique de 5 fois par semaine les 3 premiers mois, puis d'au moins 4 fois par semaine, tu ne vois aucune amélioration, je te rembourse, selon les conditions des CGV.",
   ],
 ];
 

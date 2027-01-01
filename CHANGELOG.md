@@ -1,5 +1,12 @@
 # Changelog
 
+## 2027-01-01
+
+### 🔧 Changed
+
+- **CGV art. 10 ter (garantie)** : éligibilité alignée sur la règle commerciale — pratique d’au moins 4 fois par semaine, et au moins 2 lives par mois (12 lives sur 6 mois). Copy garantie des pages de vente, FAQ et `/programme` mis à jour.
+- **CGV art. 10 ter (garantie)** : pratique exigée à 5 fois par semaine pendant les 3 premiers mois, puis au moins 4 fois par semaine ensuite. Copy garantie des pages de vente, FAQ et `/programme` mis à jour.
+
 ## 2026-12-30
 
 ### ✨ Added

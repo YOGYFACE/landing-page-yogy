@@ -424,7 +424,7 @@ const SALE_FAQ = [
   },
   {
     q: "Comment fonctionne la garantie ?",
-    a: "Si après les 6 mois, tes lives, tes suivis et une pratique régulière tu ne vois aucune amélioration de ton bien-être ou de ta confiance : je te rembourse, sous les conditions d'éligibilité des CGV. Ce n'est pas une garantie de résultat automatique.",
+    a: "Si après les 6 mois, tes 12 lives (au moins 2 par mois), tes suivis et une pratique de 5 fois par semaine les 3 premiers mois, puis d'au moins 4 fois par semaine, tu ne vois aucune amélioration de ton bien-être ou de ta confiance : je te rembourse, sous les conditions d'éligibilité des CGV. Ce n'est pas une garantie de résultat automatique.",
   },
   {
     q: "Que se passe-t-il après le paiement ?",
