@@ -71,8 +71,8 @@ function liveWeekdayLabel(now = new Date()) {
 export const LIVE_LABEL = liveWeekdayLabel()
 
 /**
- * Prochain live 20h (Paris). Dès que ce créneau est passé → suivant.
- * Ex. « Mercredi 30 décembre à 20h »
+ * Prochain mardi 20h (Paris). Dès que ce créneau est passé → mardi suivant.
+ * Ex. « Mardi 5 janvier à 20h »
  */
 export function nextTuesdayLiveLabel(now = new Date()) {
   const { target } = nextStudioLiveParts(now)

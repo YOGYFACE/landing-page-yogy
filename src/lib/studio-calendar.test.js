@@ -15,27 +15,23 @@ function liveLabel(now) {
 }
 
 describe('nextStudioLiveParts', () => {
-  it('jeudi 24/12 → mercredi 30/12', () => {
-    const now = new Date('2026-12-24T12:00:00+01:00')
-    assert.equal(nextStudioLiveParts(now).ymd, '2026-12-30')
-    assert.equal(liveLabel(now), 'Mercredi 30 décembre à 20h')
-    assert.equal(nextStudioCalendarEvent(now).startLocal, '20261230T200000')
-  })
-
-  it('mardi 29/12 21h → encore mercredi 30/12', () => {
-    const now = new Date('2026-12-29T21:00:00+01:00')
-    assert.equal(nextStudioLiveParts(now).ymd, '2026-12-30')
-  })
-
-  it('mercredi 30/12 19h → ce soir-là', () => {
-    const now = new Date('2026-12-30T19:00:00+01:00')
-    assert.equal(liveLabel(now), 'Mercredi 30 décembre à 20h')
-  })
-
-  it('mercredi 30/12 20h → mardi 5 janvier', () => {
-    const now = new Date('2026-12-30T20:00:00+01:00')
+  it('vendredi 1/01 → mardi 5 janvier', () => {
+    const now = new Date('2027-01-01T12:00:00+01:00')
     assert.equal(nextStudioLiveParts(now).ymd, '2027-01-05')
     assert.equal(liveLabel(now), 'Mardi 5 janvier à 20h')
+    assert.equal(nextStudioCalendarEvent(now).startLocal, '20270105T200000')
+  })
+
+  it('mardi 5/01 19h → ce soir-là', () => {
+    const now = new Date('2027-01-05T19:00:00+01:00')
+    assert.equal(nextStudioLiveParts(now).ymd, '2027-01-05')
+    assert.equal(liveLabel(now), 'Mardi 5 janvier à 20h')
+  })
+
+  it('mardi 5/01 20h → mardi 12 janvier', () => {
+    const now = new Date('2027-01-05T20:00:00+01:00')
+    assert.equal(nextStudioLiveParts(now).ymd, '2027-01-12')
+    assert.equal(liveLabel(now), 'Mardi 12 janvier à 20h')
   })
 
   it('octobre : toujours le mardi', () => {

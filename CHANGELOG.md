@@ -4,6 +4,7 @@
 
 ### 🔧 Changed
 
+- **Live atelier** : le décalage du mercredi 30 décembre est retiré. Le prochain live est de nouveau le mardi 20h (Paris), calculé partout : pages tunnel, calendrier / `.ics`, et lien Airtable du webi. Passé 20h le mardi, le libellé passe au mardi suivant.
 - **CGV art. 10 ter (garantie)** : éligibilité alignée sur la règle commerciale — pratique d’au moins 4 fois par semaine, et au moins 2 lives par mois (12 lives sur 6 mois). Copy garantie des pages de vente, FAQ et `/programme` mis à jour.
 - **CGV art. 10 ter (garantie)** : pratique exigée à 5 fois par semaine pendant les 3 premiers mois, puis au moins 4 fois par semaine ensuite. Copy garantie des pages de vente, FAQ et `/programme` mis à jour.
 
